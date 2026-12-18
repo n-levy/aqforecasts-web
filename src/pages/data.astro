@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="Data — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">Data</p>
+      <h1>Data and code</h1>
+      <p class="hero-sub">
+        What is published, under which licence, and how to check that a forecast was locked
+        before its outcome.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-5">
+      <div>
+        <h2 id="available">Available now</h2>
+        <p>
+          <strong>The contender's paper (PR30): tables, figures and code.</strong>
+          {' '}{site.pr30Paper.depositPublished
+            ? <>Zenodo, version 2.0, <a href={`https://doi.org/${site.pr30Paper.dataDoi}`} rel="noopener">doi:{site.pr30Paper.dataDoi}</a>.</>
+            : <>To be deposited on Zenodo, version 2.0, with the preprint.</>}
+          {' '}Tables and figures CC&nbsp;BY&nbsp;4.0, code MIT; every table behind a number in the
+          paper and the scripts that produced them.
+        </p>
+        <p>
+          Version 1.0.3 of the same Zenodo record accompanied a superseded version of the preprint;
+          see the <a href="/evidence/#correction-note">correction note</a>.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="planned">Once forecast locking starts</h2>
+        <p>Nothing in this list exists yet. Each item will be linked here when it does.</p>
+        <dl class="spec-list">
+          <dt>Daily manifest</dt>
+          <dd>
+            The SHA-256 hash of every file locked that day (forecasts, and the observation files
+            the contender read), with a timestamp proof from a third party. Published in a
+            public repository before the 14:00 UTC deadline.
+          </dd>
+
+          <dt>Forecast files</dt>
+          <dd>
+            Benchmark, reference and contender forecasts per station (PR30 with the raw-ensemble
+            values it used, and the unscored 30d-RBC series), released after their target time at
+            {' '}<a href="https://data.aqforecasts.com/">data.aqforecasts.com</a>. CC&nbsp;BY&nbsp;4.0.
+          </dd>
+
+          <dt>Score tables</dt>
+          <dd>
+            Daily and cumulative scores, coverage and missed days, as CSV and JSON.
+            CC&nbsp;BY&nbsp;4.0.
+          </dd>
+
+          <dt>Scoring code</dt>
+          <dd>The code that turns forecasts and observations into the published scores. MIT.</dd>
+
+          <dt>Archive</dt>
+          <dd>A frozen copy of each evaluation window, deposited with a DOI.</dd>
+        </dl>
+      </div>
+
+      <div>
+        <h2 id="observations">Observations</h2>
+        <p>
+          Station observations come from the European Environment Agency. They are not
+          republished here until the terms for doing so have been confirmed; the EEA has been
+          asked. The retrieval scripts are published instead, so the scores can be reproduced
+          from the source, and the hash of every frozen observation file is published, so a
+          later release can be checked against it.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="verify">How to verify a locked forecast</h2>
+        <ol>
+          <li>
+            Download the forecast file after its release. Some files are compressed
+            (<code>.csv.gz</code>); hash them as downloaded, without unpacking.
+          </li>
+          <li>Compute its SHA-256 hash, for example with <code>sha256sum</code>.</li>
+          <li>Find that hash in the manifest for the day the forecast was issued.</li>
+          <li>
+            Check the manifest's OpenTimestamps proof (the <code>.ots</code> file beside it), for
+            example with <code>ots verify</code>. It shows that the manifest, and so the
+            forecast, existed before the forecast's target time.
+          </li>
+        </ol>
+        <p>
+          The scoring code includes a command that checks every file of a day's lock against its
+          manifest in one step.
+        </p>
+        <p>
+          <strong>Where the manifests are.</strong> From the first locked day, each day's manifest
+          and its timestamp proof are committed, before the deadline, to the public
+          {' '}<a href={site.recordsUrl} rel="noopener">records repository</a>, together with the
+          score tables and the data behind the board. Files there are never replaced; the
+          repository's history shows when each was added.
+        </p>
+        <p>
+          If any step fails, the forecast does not count as locked. Please report it to
+          {' '}<a href="mailto:info@aqforecasts.com">info@aqforecasts.com</a>.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="sources">Sources and attribution</h2>
+        <p>
+          <strong>Forecasts.</strong> CAMS European air quality forecasts optimised at
+          observation sites, and the CAMS regional ensemble, from the Atmosphere Data Store
+          (<a href="https://doi.org/10.24381/2cce4067" rel="noopener">doi:10.24381/2cce4067</a>).
+          Generated using Copernicus Atmosphere Monitoring Service Information 2024–2026.
+        </p>
+        <p>
+          <strong>Corrected forecasts and scores.</strong> Contains modified Copernicus
+          Atmosphere Monitoring Service Information 2024–2026. Neither the European Commission
+          nor ECMWF is responsible for any use that may be made of the information it contains.
+        </p>
+        <p>
+          <strong>Observations.</strong> Source: European Environment Agency, air-quality
+          download service.
+        </p>
+        <p>
+          Neither the Copernicus Atmosphere Monitoring Service nor the European Environment
+          Agency has reviewed or endorsed this work.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

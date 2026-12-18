@@ -1,0 +1,319 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="Protocol — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">Protocol</p>
+      <h1>How forecasts are evaluated</h1>
+      <p class="hero-sub">
+        The rules under which forecasts are locked, scored and compared. They are written down
+        before any prospective result exists, so that the result cannot shape the rules.
+      </p>
+      <div class="notice stack-3">
+        <p><strong>Protocol {site.protocolVersion}.</strong></p>
+        <p>
+          The record starts on {site.recordStart}. The readiness test was met on 11–17 December
+          2026. Registration at the Open Science Framework (OSF) is pending.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-5">
+      <div>
+        <h2 id="scope">Scope</h2>
+        <p>
+          Air-quality forecasts for Europe: NO₂, O₃, PM10 and PM2.5 at monitoring stations. The
+          benchmark is CAMS-MOS. The raw CAMS regional ensemble is carried as a reference. Four
+          forecast slots from the daily 00 UTC forecast are scored: 16 h and 40 h ahead for
+          16:00 UTC, 24 h and 48 h ahead for 00:00 UTC. CAMS-MOS becomes available from about
+          06:30 UTC, so the usable lead time is shorter than these nominal figures.
+        </p>
+        <p>
+          The contender is {site.contender}, a pooled recalibration of CAMS-MOS: for each pollutant
+          and slot, a regression of the observed error of CAMS-MOS on CAMS-MOS itself and on the raw
+          CAMS regional ensemble (its 40 km neighbourhood mean around the station), fitted over all
+          stations on the preceding 30 days and refitted for every target time. It is the method of
+          the operator's manuscript, where it is called G in the registered protocols (OSF 2ehj9 and
+          zce98). The service also locks, every day, 30d-RBC, a simple per-station baseline: today's CAMS-MOS
+          plus each station's mean error over the last 30 days, using observations at least 48 hours
+          old. It is not scored under version 1.
+        </p>
+        <p>
+          A forecast is included only if it is free, public and retrievable by machine, if the
+          observations to score it are likewise, and if both exist for at least three stations
+          in a country.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="panel">Station panel</h2>
+        <p>
+          The panel is a frozen table of about 13,900 EEA sampling points, each linked to the
+          CAMS station it is compared with, built from the operator's research copy of the EEA station metadata (December 2025).
+          It is published with the protocol and its hash and changes only with a new protocol
+          version. Each day, a sampling point is compared if it has an observation, a CAMS-MOS
+          forecast and a contender forecast. CAMS-MOS is produced almost only at background
+          stations, so traffic and industrial sites are in practice not covered.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="preregistration">Pre-registration</h2>
+        <p>
+          Before the first forecast is locked, a versioned specification is frozen: the
+          targets, the station panel, the horizons, the observation source, the scoring rules,
+          the rules for missing data, the inference method, and tagged versions of the contender
+          and scoring code. It is registered at OSF before the first locked day and published
+          here with its hash. Later changes are made by publishing a new version. Results
+          obtained under an earlier version stand as reported.
+        </p>
+        <p>
+          Version 1 covers the service's own contender only. Forecasts from outside teams are
+          accepted from version 2, whose submission rules will be published before the first
+          outside forecast is accepted.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="locking">Forecast locking</h2>
+        <p>
+          Only forecasts shown to exist before the outcome count. Each forecast file is hashed at
+          issue time. The hashes are collected in a daily manifest, and the manifest is published
+          and timestamped by a party the service does not control. The service captures the
+          benchmark and reference forecasts itself each day and locks them in the same way.
+        </p>
+        <p>
+          A forecast counts only if its hash is in a manifest timestamped before
+          14:00 UTC on the day of issue, two hours before the earliest target time that is
+          scored. The time at which the manifest reached the store decides.
+        </p>
+        <p>
+          <strong>Complete forecasts only.</strong> CAMS publishes each day's forecast in stages.
+          A day is locked only once the benchmark covers lead times up to 95 hours and the raw
+          ensemble that {site.contender} needs exists for the issue day; until then the service
+          retries. From 13:07 UTC, whatever has been published is locked and marked partial, with
+          the missing slots and contender cells listed; those are not scored, for any forecast.
+          Nothing is filled in.
+        </p>
+        <p>
+          The service's contender is computed and locked in the same manifest as the benchmark.
+          A benchmark day or slot that could not be captured, and a pollutant and slot for which
+          {' '}{site.contender} has no forecast because the raw ensemble was missing, are left out for
+          every forecast and shown on the board. Nothing is filled in afterwards.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="release">Open release</h2>
+        <p>
+          Contender forecasts, with the raw-ensemble values {site.contender} used, are released as
+          open data once their target time has passed. The
+          delay will prevent one entrant from copying another's live forecast once outside
+          entrants take part.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="switch-rule">Roles and the switch rule</h2>
+        <p>
+          At the start, the service is both referee and the only contender: the first
+          contender is a correction of CAMS-MOS written by its author, {site.contender}, the method
+          of his own manuscript. That is tolerable only
+          because the comparison is against a public benchmark, under a protocol frozen in
+          advance, with open scoring code and externally timestamped forecasts.
+        </p>
+        <p>
+          <strong>The switch rule.</strong> When the first external team submits a forecast, or
+          the first sponsor or paying user appears, the author's model becomes a labelled reference
+          baseline. It remains visible on the board. It is no longer ranked and carries no
+          result labels.
+        </p>
+        <p>
+          The service never sells a forecast in an evaluation it referees.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="scoring">Scoring</h2>
+        <p>
+          Point forecasts are scored by RMSE and MAE against station observations, per pollutant
+          and slot. Scores are compared as differences from CAMS-MOS. Coverage and missing data
+          are reported for every forecast; periods are never dropped silently. Scoring of
+          limit-value exceedances and of probabilistic forecasts is planned and not yet
+          specified.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="observations">Observations</h2>
+        <p>
+          <strong>One frozen file per day.</strong> The observations used for scoring are taken
+          once per calendar day (UTC), at the service's first run three days later, when the last
+          hour of that day is at least 56 hours old. They are the EEA's up-to-date values for the
+          stations in the frozen station table, after quality rules fixed in advance. The file
+          is stored once, its SHA-256 hash and the time it was taken are recorded, and it is
+          never replaced: when the EEA later corrects a value, the live score does not change. If
+          a run fails, the day is taken at the next run and its age is published with the
+          score. Periodic reports re-score on the verified data and give both figures.
+        </p>
+        <p>
+          <strong>Observations used by the contender.</strong> The contender is fitted on recent
+          errors of CAMS-MOS, using only observations at least 48 hours older than the hour
+          forecast. It reads the frozen daily files, plus the three most
+          recent hourly values it needs, which are taken when the forecast is locked and hashed
+          with it. Those three values are never used for scoring.
+        </p>
+        <p>
+          <strong>Coverage.</strong> On some days CAMS-MOS publishes no values for whole
+          countries, although their stations report observations. Those stations are not compared
+          on those days. The board shows the number of stations scored per country and day.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="inference">Inference</h2>
+        <p>
+          Each day, for each pollutant and slot, the error of a contender and the error of
+          CAMS-MOS are each averaged over the stations reporting that day, and combined into a
+          relative difference between −1 and 1. Averaging within the day first accounts for the
+          fact that errors at nearby stations on the same day are not independent. A day is
+          scored for a pollutant and slot only if at least 30 stations report; days below that
+          are recorded and left out for every forecast.
+        </p>
+        <p>
+          <strong>The unit is the week.</strong> Daily differences are strongly related from one
+          day to the next, so a run of good days says less than it seems to. The daily values
+          are therefore averaged over calendar weeks, Monday to Sunday in UTC, and the weekly
+          means are capped at ±0.15. A week counts if at least four of its days were scored.
+          The comparison is made on these weekly values.
+        </p>
+        <p>
+          <strong>Live comparison.</strong> The board is meant to be watched, so the test must
+          stay valid however often it is checked. Evidence that a contender has been ahead of
+          the benchmark is accumulated week by week in an e-process (Choe and Ramdas, 2024). An
+          improvement is declared when it reaches 20, which corresponds to a 5&nbsp;% error
+          rate at any moment the board is looked at. A confidence sequence for the size of the
+          difference is shown beside it. Neither assumes that weeks are independent or that
+          performance is stable.
+        </p>
+        <p>
+          <strong>What carries a label.</strong> One overall comparison per contender: the
+          average over the 16 pollutant × slot cells. The 16 cells are shown individually, with
+          the false discovery rate across them controlled at 5&nbsp;% by a procedure that needs
+          no assumption about how the cells depend on one another.
+        </p>
+        <p>
+          <strong>How long it takes.</strong> A replay on the 2025 and 2026 data of the contender's
+          paper suggests six to nine months for a difference of the size found there, and more
+          than a year for small differences. The absence of a label is not evidence that two forecasts perform the
+          same. The result describes the period monitored. It is not a prediction.
+        </p>
+        <p>
+          <strong>Periodic reports.</strong> At the end of each reporting period, fixed-window
+          tests on the paired daily differences: a circular moving-block bootstrap of days, with
+          blocks of 14 days (7 and 28 days reported as a check), all 16 cells resampled together,
+          10,000 resamples and a published random seed; false-discovery control across a family
+          of tests declared in advance.
+        </p>
+        <p>
+          <strong>Any period, descriptively.</strong> Once results exist, the leaderboard will
+          let a visitor choose a period and see the scores and their difference for it, with an
+          interval that allows for the relation between neighbouring days. Such an interval is
+          reliable only for a period chosen before looking at the results. It informs; it does
+          not confer a label.
+        </p>
+        <p>
+          The contender's paper resampled stations, not days. That handles dependence over time
+          within a station and does not model dependence between stations on the same day. The
+          two are different methods and are not presented as one.
+        </p>
+        <p class="muted">
+          Details and formulas are on the <a href="/methods/">Methods page</a>. Until this
+          protocol is frozen, the board reports scores without tests or intervals.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="windows">Reporting periods</h2>
+        <p>
+          Two reporting periods a year: April to September and October to March. A forecast may
+          enter at the start of either. The live comparison is not restarted at each period: it
+          runs from a forecast's first scored week. The first period runs from the first locked
+          day to the end of March 2027 and is therefore short; no Competition Winner is named for
+          it.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="labels">Result labels</h2>
+        <p>
+          Labels apply only to forecasts locked in advance. None is shown until a prospective
+          window has been completed under a frozen protocol, and none is ever attached to the
+          retrospective results of the contender's paper.
+        </p>
+        <dl class="spec-list">
+          <dt>Competition Winner</dt>
+          <dd>
+            The best score on the pre-specified measure in a completed reporting period, among
+            ranked forecasts. Not shown while fewer than two forecasts are ranked.
+          </dd>
+
+          <dt>Verified Improvement</dt>
+          <dd>
+            The live test for the overall comparison with the benchmark, running from the
+            forecast's first scored week, has reached its threshold.
+          </dd>
+        </dl>
+      </div>
+
+      <div>
+        <h2 id="submission">Forecasts from outside teams</h2>
+        <p>
+          Not accepted under version 1. Version 2 will set out the file format, the deadline for
+          committing a forecast's hash, delivery after the target time, and how a missed day is
+          scored. It will be tested with a first entrant and published before any outside
+          forecast is accepted. Teams interested in taking part can say so through the
+          {' '}<a href="/participate/">Participate page</a>.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="start">Start of the record</h2>
+        <p>
+          Before the record starts, the daily routine must lock seven consecutive days (one full
+          Monday-to-Sunday week) completely and on time, started by the schedule and without
+          manual help, with the code that will be frozen. A partial, late or manually started
+          lock, or a missed day, restarts the count. After the seventh day the protocol is frozen
+          and registered, and the first
+          locked day of the record is the following Monday, so that the first week is complete.
+          The record starts that day. Nothing is backfilled, and test runs made before it are
+          never part of the record.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="versions">Versions and changes</h2>
+        <p>
+          Each frozen version of this protocol will be listed here with its date, its hash and
+          its registration. Upgrades of the CAMS forecasting system that fall inside a window are
+          logged, and results are compared within a system version where possible.
+        </p>
+        <p><a href="/PROTOCOL_v1.0.md">Download the frozen protocol</a> ({site.protocolVersion}).</p>
+        <p>SHA-256: <code>{site.protocolSha256}</code></p>
+      </div>
+
+      <div>
+        <h2 id="evaluation-and-procurement">Evaluation is not procurement</h2>
+        <p>
+          Entry is free and no one stakes money. A good result does not imply a contract with
+          anyone. If an institution wishes to adopt a forecast, that is a separate decision under
+          its own procurement rules.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

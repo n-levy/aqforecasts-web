@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="Privacy — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">Privacy</p>
+      <h1>Privacy notice</h1>
+      <p class="hero-sub">
+        This site sets no cookies, runs no analytics and loads nothing from third parties. It has
+        no forms and no accounts.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-5">
+      <div>
+        <h2>Who is responsible</h2>
+        <p>
+          {site.operator}, contact details in the <a href="/imprint/">legal notice</a>. Email:
+          {' '}<a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </div>
+
+      <div>
+        <h2>What is processed when you visit</h2>
+        <p>
+          The pages are static files. When your browser requests them, the hosting provider's
+          servers receive your IP address, the time, the page requested and the browser
+          identification, as with any website, and may keep them briefly in server logs to
+          deliver the page and keep the service secure. The operator of this site does not
+          receive or evaluate those logs.
+        </p>
+        {site.hostingProvider ? (
+          <p>Hosting provider: {site.hostingProvider}.</p>
+        ) : (
+          <div class="notice">
+            <p><strong>Hosting provider: to be named before this site is made public.</strong></p>
+          </div>
+        )}
+        <p>
+          Forecast files offered for download are served from <code>data.aqforecasts.com</code>
+          {' '}by Cloudflare, Inc. (Cloudflare R2), which receives the same kind of request data in
+          the same way. The domain's name service is also provided by Cloudflare.
+        </p>
+        <p>
+          Legal basis: the legitimate interest in operating a website (Art. 6(1)(f) GDPR).
+        </p>
+      </div>
+
+      <div>
+        <h2>If you write to us</h2>
+        <p>
+          If you send an email, your address and the content of your message are used to answer
+          you and are kept only as long as the correspondence requires. Email to
+          {' '}{site.email} and {site.legalEmail} is forwarded to a private mailbox by Cloudflare
+          Email Routing and a mail provider.
+        </p>
+      </div>
+
+      <div>
+        <h2>Forecasts submitted for evaluation</h2>
+        <p>
+          Forecasts from outside teams will be accepted from version 2 of the protocol. Their
+          files will then be published as open data after their target time, together with the
+          name the entrant chooses to appear under, and contain no personal data beyond that
+          name.
+        </p>
+      </div>
+
+      <div>
+        <h2>Your rights</h2>
+        <p>
+          Under the GDPR you may ask for access to the personal data held about you, and for its
+          correction, deletion or restriction, and you may object to its processing. You may
+          also complain to a data-protection supervisory authority.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

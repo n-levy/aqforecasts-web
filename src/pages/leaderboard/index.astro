@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LiveBoard from '../../components/LiveBoard.astro';
+import { site } from '../../data/site';
+---
+<BaseLayout title="Leaderboard — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container stack-4">
+      <p class="eyebrow">Leaderboard</p>
+      <h1>Results</h1>
+      <p class="hero-sub">
+        Retrospective evidence for the contender is on the <a href="/evidence/">Evidence page</a>;
+        this page is for the prospective record.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container stack-4">
+      <h2 id="prospective">Prospective evaluation</h2>
+      <LiveBoard>
+        <div class="notice stack-3">
+          <p><strong>No results yet.</strong></p>
+          <p>
+            The record begins on the first locked day after the <a href="/protocol/">protocol</a>
+            &#32;is frozen and registered, planned for {site.recordStart}. Nothing from before that
+            date will be added to it. The first scores appear about three days after the first
+            locked day, once that day's observations are frozen.
+          </p>
+        </div>
+        <p>When it starts, this section will show, for each pollutant and forecast slot:</p>
+        <ul>
+          <li>the score of each forecast and its difference from CAMS-MOS;</li>
+          <li>the number of days and stations the comparison covers, and the stations scored per country and day;</li>
+          <li>
+            every day on which the forecasts were not locked in time, or only in part. Such days
+            are shown as gaps and are never filled in afterwards.
+          </li>
+        </ul>
+        <p>
+          It will also let you choose a period and see the scores for it. The live test, its
+          interval and any result label are computed week by week from the start of the record,
+          and appear only once the protocol is frozen. Until then the board reports scores
+          descriptively.
+        </p>
+      </LiveBoard>
+    </div>
+  </section>
+
+</BaseLayout>

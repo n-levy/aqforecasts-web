@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.env
+.env.production
+.DS_Store
+*.log
+# fetched at build time from the pipeline's records branch (scripts/fetch-board.mjs)
+src/data/live/board.json

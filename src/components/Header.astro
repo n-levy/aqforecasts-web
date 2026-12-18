@@ -1,0 +1,32 @@
+---
+const pathname = Astro.url.pathname;
+const nav = [
+  { href: '/leaderboard/', label: 'Leaderboard' },
+  { href: '/protocol/', label: 'Protocol' },
+  { href: '/methods/', label: 'Methods' },
+  { href: '/evidence/', label: 'Evidence' },
+  { href: '/data/', label: 'Data' },
+  { href: '/participate/', label: 'Participate' },
+  { href: '/about/', label: 'About' },
+];
+const isActive = (href: string) =>
+  pathname === href || (href !== '/' && pathname.startsWith(href));
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href="/">
+      European Air Quality <span class="accent">Forecasts</span>
+      <span class="wordmark-desc">Independent evaluation</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

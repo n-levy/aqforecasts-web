@@ -1,0 +1,57 @@
+---
+// The contender's paper (PR30). `short` for Home; full card for the Evidence page.
+// Numbers are the manuscript's own (r7, 7 Dec 2026); they are retrospective, not part of the record.
+import { site } from '../data/site';
+interface Props { short?: boolean }
+const { short = false } = Astro.props;
+const p = site.pr30Paper;
+const status = p.preprintRevised
+  ? 'Preprint (SSRN, version 2, 2026), not peer reviewed'
+  : 'Manuscript; the revised preprint will be posted before the record starts';
+---
+<div class="card stack-3">
+  <p class="eyebrow">
+    The contender's paper ·
+    {' '}{p.preprintRevised ? <a href={p.preprintUrl} rel="noopener">{status}</a> : status}
+  </p>
+  <h3 style="margin-top: 0;">{p.title}</h3>
+  <p class="muted">Nir Levy · Independent researcher</p>
+  {short ? (
+    <p>
+      A pooled recalibration of CAMS-MOS on itself and the raw CAMS ensemble, refitted daily on 30
+      days (PR30), reduced the error of CAMS-MOS in every pollutant and lead time in 2025 and in 2026,
+      and a pre-registered 2026 holdout confirmed the improvement in all 16 pollutant–lead
+      combinations. Retrospective results, not part of this site's record.
+    </p>
+  ) : (
+    <>
+      <p>
+        The paper evaluates PR30, the correction this service runs as its contender: for each
+        pollutant and lead time, an ordinary least-squares regression of the error of CAMS-MOS on
+        CAMS-MOS itself and on the raw CAMS ensemble, pooled over all stations and refitted daily
+        on the preceding 30 days. On all quality-controlled observations, PR30 reduced the
+        root-mean-square error of CAMS-MOS by 6.9&nbsp;% in 2025 and by 4.8&nbsp;% in 2026, in every
+        pollutant and lead time. A pre-registered holdout of January–October 2026 confirmed the
+        improvement in all 16 pollutant–lead combinations. Gains were largest for afternoon
+        nitrogen dioxide and ozone (8–14&nbsp;%) and smallest for forecasts valid at midnight
+        (0.7–4.8&nbsp;%). Because the recalibration pulls forecasts toward the mean, at fixed
+        thresholds it issued about half as many warnings as CAMS-MOS and missed more exceedances;
+        with a warning threshold calibrated on the previous year it matched or exceeded CAMS-MOS in
+        critical success index. Excluding the highest 1&nbsp;% of observations, as the registered
+        analysis did, gave larger gains (10.3&nbsp;% and 9.1&nbsp;%); both the scoring sample and the
+        data the fit used contribute to that difference.
+      </p>
+      <p class="muted">
+        These are retrospective results from the manuscript, not part of this site's prospective
+        record. In the registered protocols PR30 is called G: OSF
+        {' '}<a href={p.osf[0]} rel="noopener">2ehj9</a> (the 2026 holdout) and
+        {' '}<a href={p.osf[1]} rel="noopener">zce98</a> (a prospective test for January–June 2027),
+        both under embargo until the paper is published.
+        {' '}{p.depositPublished
+          ? <>Data and code: Zenodo, <a href={`https://doi.org/${p.dataDoi}`} rel="noopener">doi:{p.dataDoi}</a>.</>
+          : <>Data and code will be deposited on Zenodo with the preprint.</>}
+      </p>
+    </>
+  )}
+  <p>{short ? <a href="/evidence/">More →</a> : <a href="/methods/#correction">How PR30 is run on this site →</a>}</p>
+</div>

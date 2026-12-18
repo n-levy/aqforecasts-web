@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Pr30Paper from '../components/Pr30Paper.astro';
+import CorrectionNote from '../components/CorrectionNote.astro';
+---
+<BaseLayout title="Evidence — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">Evidence</p>
+      <h1>Evidence so far</h1>
+      <p class="hero-sub">
+        One paper by the operator of this site, not yet peer reviewed, evaluates PR30, the
+        correction this service runs as its contender. Its results are retrospective; the
+        prospective record is on the <a href="/leaderboard/">leaderboard</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-4">
+      <Pr30Paper />
+
+      <div>
+        <h2 id="reading">How to read the result</h2>
+        <p>
+          The paper's evaluations of 2025 and 2026 were made before this site's record and are not
+          part of it; no result label applies to them. Whether the improvement holds for forecasts
+          locked in advance is what the <a href="/leaderboard/#prospective">prospective
+          evaluation</a> is for.
+        </p>
+        <p>What the paper does not show:</p>
+        <ul>
+          <li>
+            That PR30 is better for warnings. At fixed thresholds it issued about half as many
+            warnings as CAMS-MOS and missed more exceedances, because it pulls forecasts toward the
+            mean.
+          </li>
+          <li>
+            That the gains under the registered quality control carry over to all observations.
+            Without the cut of the highest 1&nbsp;% of observations they were smaller, and for
+            particulate matter much smaller.
+          </li>
+          <li>
+            Anything about traffic or industrial sites. CAMS-MOS is produced at background stations
+            only.
+          </li>
+          <li>
+            Whether CAMS-MOS is fit for its purpose. The result is a post-processing insight an
+            operational centre could adopt, not a replacement for CAMS.
+          </li>
+        </ul>
+      </div>
+
+      <CorrectionNote />
+    </div>
+  </section>
+</BaseLayout>

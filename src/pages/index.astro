@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusBand from '../components/StatusBand.astro';
+import { site } from '../data/site';
+import Pr30Paper from '../components/Pr30Paper.astro';
+---
+<BaseLayout title="European Air Quality Forecasts — independent evaluation">
+  <section class="section-hero">
+    <div class="container">
+      <p class="hero-eyebrow">Independent evaluation</p>
+      <h1 class="hero-title">Prospective evaluation of operational air-quality forecasts in Europe.</h1>
+      <p class="hero-sub">
+        This service compares air-quality forecasts for Europe against station measurements. Each
+        forecast is locked before the outcome is known and scored against European Environment
+        Agency observations that arrive afterwards. The benchmark is the Copernicus station-level
+        forecast, CAMS-MOS.
+      </p>
+      <div class="hero-actions">
+        <a class="button" href="/leaderboard/">See the results so far</a>
+        {' '}<a class="button button-secondary" href="/protocol/">How forecasts are evaluated</a>
+      </div>
+    </div>
+  </section>
+
+  <StatusBand />
+
+  <section class="section">
+    <div class="container stack-4">
+      <h2>What is evaluated</h2>
+      <dl class="spec-list">
+        <dt>Pollutants</dt>
+        <dd>PM2.5, PM10, O₃ and NO₂, as hourly surface concentrations at monitoring stations.</dd>
+
+        <dt>Benchmark</dt>
+        <dd>
+          CAMS-MOS, the station-level forecast of the Copernicus Atmosphere Monitoring Service.
+        </dd>
+
+        <dt>Reference</dt>
+        <dd>The raw CAMS regional ensemble forecast.</dd>
+
+        <dt>Contenders</dt>
+        <dd>
+          At the start, one statistical correction of CAMS-MOS written by the author of this
+          site: {site.contender}, a pooled recalibration of CAMS-MOS on itself and the raw CAMS
+          ensemble, refitted daily on the last 30 days (see the <a href="/methods/#correction">methods</a>
+          &#32;and the disclosure below). Forecasts from outside teams can enter from version 2 of the
+          protocol; see the <a href="/participate/">entry conditions</a>.
+        </dd>
+
+        <dt>Observations</dt>
+        <dd>Hourly measurements from the European Environment Agency station network.</dd>
+
+        <dt>Forecast horizons</dt>
+        <dd>
+          Four slots from the daily 00 UTC forecast: 16 h and 40 h ahead for 16:00 UTC, 24 h and
+          48 h ahead for 00:00 UTC.
+        </dd>
+
+        <dt>Geography</dt>
+        <dd>
+          Countries with EEA stations where CAMS-MOS is produced. CAMS-MOS covers background
+          stations only, so traffic and industrial sites are outside the evaluation.
+        </dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>How it works</h2>
+      <div class="grid-3 stack-3">
+        <div class="card">
+          <h3 style="margin-top: 0;">Locked before the outcome</h3>
+          <p class="muted">
+            Every forecast file is hashed when it is issued, and the hash is published with an
+            independent timestamp. Once the forecast's target time has passed, the file itself is
+            released as open data.
+          </p>
+          <p><a href="/protocol/#locking">Locking →</a></p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top: 0;">Scored against observations</h3>
+          <p class="muted">
+            Forecasts are scored against station observations under a protocol fixed in advance.
+            The scoring code is open, so anyone can recompute the results.
+          </p>
+          <p><a href="/protocol/#scoring">Scoring →</a></p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top: 0;">Uncertainty stated</h3>
+          <p class="muted">
+            A difference between two forecasts is reported with its statistical uncertainty, and
+            is called an improvement only when the test fixed in the protocol supports it.
+          </p>
+          <p><a href="/protocol/#inference">Inference →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Evidence so far</h2>
+      <div class="stack-3">
+        <Pr30Paper short />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Who runs this, and the conflict of interest</h2>
+      <div class="notice stack-3">
+        <p>
+          The service is run by Nir Levy, who also wrote the correction that is evaluated
+          first. {site.contender} is the method of his own manuscript, so he has an interest in its
+          doing well. Until an independent forecast enters, the referee is also the only contender.
+        </p>
+        <p>
+          The safeguards are a protocol frozen in advance, forecasts timestamped by a third party,
+          and open scoring code. When the first external team submits a forecast, or the first
+          sponsor or paying user appears, the author's model stops being ranked and stays on the
+          board only as a labelled reference baseline.
+        </p>
+        <p><a href="/protocol/#switch-rule">The switch rule →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        <div class="card">
+          <p class="eyebrow">For forecasters</p>
+          <h3 style="margin-top: 0;">Enter a forecast</h3>
+          <p class="muted">
+            Research groups, agencies and companies will be able to have an air-quality forecast
+            evaluated alongside CAMS-MOS, under the same rules, from version 2 of the protocol.
+            There is no fee.
+          </p>
+          <p><a href="/participate/">Entry conditions →</a></p>
+        </div>
+        <div class="card">
+          <p class="eyebrow">For forecast users</p>
+          <h3 style="margin-top: 0;">Request an evaluation</h3>
+          <p class="muted">
+            If your institution publishes or relies on an air-quality forecast and wants to know
+            how it performs against observations, get in touch.
+          </p>
+          <p><a href="/participate/#request">Request an evaluation →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

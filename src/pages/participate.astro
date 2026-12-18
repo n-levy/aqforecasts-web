@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Participate — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">Participate</p>
+      <h1>Enter a forecast, or ask for one to be evaluated</h1>
+      <p class="hero-sub">
+        The evaluation is open to any air-quality forecast for Europe that meets the conditions
+        below. Institutions that publish or use a forecast can ask for it to be evaluated.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-5">
+      <div>
+        <h2 id="enter">Enter a forecast</h2>
+        <p>
+          Version 1 of the protocol, under which the record starts, covers the service's own
+          contender only. Forecasts from outside teams will be accepted from version 2, whose
+          submission rules will be published, and tested with a first entrant, before any outside
+          forecast is accepted. If you would like to take part, write to
+          {' '}<a href="mailto:info@aqforecasts.com">info@aqforecasts.com</a>; it helps to shape
+          version 2.
+        </p>
+        <h3>Conditions planned for version 2</h3>
+        <ul>
+          <li>
+            The forecast covers at least one of NO₂, O₃, PM10 and PM2.5 at the stations and
+            forecast slots of the <a href="/protocol/#scope">protocol</a>, for at least three
+            stations in each country it covers.
+          </li>
+          <li>
+            Each forecast is committed by its hash before the deadline for its slot. The file
+            itself is delivered after the target time.
+          </li>
+          <li>
+            You agree that your forecasts are released as open data after their target time.
+            Your code and methods stay yours and need not be disclosed.
+          </li>
+          <li>There is no entry fee, and no one stakes money.</li>
+        </ul>
+        <h3>What changes when you enter</h3>
+        <p>
+          With the first external entry, the <a href="/protocol/#switch-rule">switch rule</a>
+          &#32;takes effect: the model written by the author of this site stops being ranked and
+          remains only as a reference baseline.
+        </p>
+        <p class="muted">
+          The file format, deadlines and the rule for missed days will be set out in
+          {' '}<a href="/protocol/#submission">version 2 of the protocol</a>.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="request">Request an evaluation</h2>
+        <p>
+          If your institution publishes an air-quality forecast, or relies on one, and wants to
+          know how it performs against station observations, the service can evaluate it under
+          the same protocol, provided the forecast and the observations are public and
+          retrievable by machine.
+        </p>
+        <p>
+          The service does not sell forecasts, and a result here does not commit anyone to adopt
+          or buy anything. Adoption is a separate decision under your own procurement rules.
+        </p>
+        <p>
+          Write to <a href="mailto:info@aqforecasts.com">info@aqforecasts.com</a> with the
+          forecast you have in mind and where it is published.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

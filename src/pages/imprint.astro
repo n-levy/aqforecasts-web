@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="Legal notice — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">Legal notice</p>
+      <h1>Legal notice (Impressum)</h1>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-5">
+      <div>
+        <h2>Operator and person responsible for the content</h2>
+        <p>{site.operator}</p>
+        {site.postalAddress ? (
+          <p>{site.postalAddress.map((line) => <>{line}<br /></>)}</p>
+        ) : (
+          <p>{site.location}</p>
+        )}
+        <p>Email: <a href={`mailto:${site.legalEmail}`}>{site.legalEmail}</a></p>
+      </div>
+
+      <div>
+        <h2>Nature of this site</h2>
+        <p>
+          This site is run by a private individual. It evaluates air-quality forecasts and
+          publishes the results. It does not issue forecasts or health advice, and nothing on it
+          should be used to make decisions about exposure to air pollution.
+        </p>
+      </div>
+
+      <div>
+        <h2>Liability for content and links</h2>
+        <p>
+          The content is prepared with care, but no guarantee is given that it is complete,
+          correct or current. Links to other sites were checked when they were added; the
+          operators of those sites are responsible for their content.
+        </p>
+      </div>
+
+      <div>
+        <h2>Copyright and licences</h2>
+        <p>
+          Unless stated otherwise, text on this site is © {site.operator} and may be reused under the
+          Creative Commons Attribution 4.0 licence (CC&nbsp;BY&nbsp;4.0), with attribution to
+          European Air Quality Forecasts and a link to the page used. The code of the site is
+          under the MIT licence. Published data and
+          scores are licensed as stated on the <a href="/data/">Data page</a>. Forecast data of
+          the Copernicus Atmosphere Monitoring Service and observations of the European
+          Environment Agency remain subject to their own terms.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="About — European Air Quality Forecasts">
+  <section class="section">
+    <div class="container-narrow stack-4">
+      <p class="eyebrow">About</p>
+      <h1>About this service</h1>
+      <p class="hero-sub">
+        European Air Quality Forecasts is an independent evaluation of the operational
+        air-quality forecasts that European institutions and citizens rely on. It asks which
+        forecast, locked before the outcome was known, is closer to what the stations then
+        measured, by how much, and with what confidence.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container-narrow stack-5">
+      <div>
+        <h2>Why it exists</h2>
+        <p>
+          Building an air-quality forecast has become cheap. Deciding which forecast to trust has
+          not become easier. Most comparisons are made after the fact, on data the forecaster has
+          already seen, and report a ranking without saying how firm it is. This service makes
+          the comparison in advance, in public, under rules fixed beforehand.
+        </p>
+      </div>
+
+      <div>
+        <h2>Who created the website and runs it</h2>
+        <div class="card">
+          <h3 style="margin-top: 0;">Nir Levy</h3>
+          <p class="muted">Independent researcher, Berlin, Germany</p>
+          <p>
+            Nir can be contacted at
+            {' '}<a href="mailto:info@aqforecasts.com">info@aqforecasts.com</a> with enquiries
+            about the evaluation method, the <a href="/evidence/">contender's paper</a> or the
+            scoring code.
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h2>Neutrality and conflicts of interest</h2>
+        <p>
+          The first contender is a correction of CAMS-MOS written by Nir: PR30, the pooled
+          recalibration described in his manuscript (not yet peer reviewed), which this service
+          evaluates prospectively. He therefore has an interest in its result. The service also
+          locks a simple per-station baseline, the 30-day rolling bias correction (30d-RBC), every
+          day, but does not score it under version 1. Until an independent forecast enters, the referee is
+          also the only contender. The safeguards,
+          and the rule that removes his model from the ranking once anyone else takes part, are
+          set out in the <a href="/protocol/#switch-rule">protocol</a>.
+        </p>
+        <p>The service never sells a forecast in an evaluation it referees.</p>
+        <p>
+          Nir's current employment is unrelated to air quality, atmospheric science or
+          environmental forecasting. His employer does not fund this work, has no
+          role in it and has not reviewed it. The service is run in a personal capacity and
+          currently has no external funding.
+        </p>
+      </div>
+
+      <div>
+        <h2>Independence</h2>
+        <p>
+          The evaluation is conducted independently of the Copernicus Atmosphere Monitoring
+          Service and of the European Environment Agency. Neither has reviewed or endorsed it.
+          The contender's result is a post-processing insight an operational service could adopt.
+          It is not a judgement on whether that service is fit for its purpose.
+        </p>
+        <p>
+          This site does not issue air-quality forecasts for public use. For current air quality
+          and official forecasts, consult your national environment agency or the Copernicus
+          Atmosphere Monitoring Service.
+        </p>
+      </div>
+
+      <div>
+        <h2>What comes next</h2>
+        <p>
+          The next steps are to freeze the protocol and start locking forecasts daily. Later
+          extensions under consideration, all within air quality, are scoring of limit-value
+          exceedances, longer forecast horizons, and further public forecasts that meet the
+          inclusion criteria.
+        </p>
+      </div>
+
+      <div>
+        <h2>Contact</h2>
+        <p><a href="mailto:info@aqforecasts.com">info@aqforecasts.com</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

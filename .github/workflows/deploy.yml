@@ -1,0 +1,55 @@
+# Builds the site and deploys it to GitHub Pages.
+# Inactive until the repository is public with Pages set to "GitHub Actions".
+# The build first fetches board.json from the pipeline's public records branch
+# (scripts/fetch-board.mjs, run as "prebuild"); the schedule rebuilds the site
+# after the pipeline's runs so the board stays current: 01:35 UTC (after the
+# night scoring), 09:35 UTC (after the morning lock and scoring) and 17:35 UTC
+# (after the afternoon scoring). Action versions checked on 23 Nov 2026.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "35 1,9,17 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build (fetches board.json first)
+        run: npm run build
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

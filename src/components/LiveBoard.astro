@@ -1,0 +1,209 @@
+---
+// The prospective comparison, read from the pipeline's board.json.
+// Without a board (or with rehearsal data in a public build) it renders its
+// slot, which holds the "no results yet" notice.
+import { site } from '../data/site';
+import PeriodExplorer from './PeriodExplorer.astro';
+
+const found = import.meta.glob('../data/live/board.json', { eager: true, import: 'default' });
+let board: any = Object.values(found)[0] ?? null;
+const showRehearsal = import.meta.env.SHOW_REHEARSAL === '1';
+if (board && board.mode !== 'live' && !showRehearsal) board = null;
+if (board && !board.last_target_date && !(board.locks?.days?.length)) board = null;
+const hasScores = Boolean(board?.last_target_date);
+
+const POLLUTANT: Record<string, string> = { no2: 'NO₂', o3: 'O₃', pm10: 'PM10', pm25: 'PM2.5' };
+const SLOT: Record<string, { lead: number; valid: string }> = {
+  A: { lead: 16, valid: '16 UTC' }, B: { lead: 40, valid: '16 UTC' },
+  C: { lead: 24, valid: '00 UTC' }, D: { lead: 48, valid: '00 UTC' },
+};
+const fmt = (x: number | null | undefined, d = 2) =>
+  x === null || x === undefined || Number.isNaN(x) ? '–' : x.toFixed(d);
+const pct = (x: number | null | undefined, d = 1) =>
+  x === null || x === undefined || Number.isNaN(x) ? '–' : (100 * x).toFixed(d);
+
+const cells = board
+  ? Object.entries(board.cells).map(([key, c]: [string, any]) => {
+      const [p, s] = key.split('_');
+      return { p, s, ...c };
+    })
+  : [];
+const locks = board?.locks ?? null;
+const weeks = board?.aggregate?.series ?? [];
+const frozen = site.protocolFrozen;
+// Scored sampling points by country at the latest target time (protocol §7).
+const countryRows: any[] = board?.country_counts ?? [];
+const latestTarget = countryRows.length ? countryRows[countryRows.length - 1].target_time_utc : null;
+const latestCountries = countryRows.filter((r) => r.target_time_utc === latestTarget);
+---
+{!board && <slot />}
+{board && (
+  <div class="stack-4">
+    {board.mode !== 'live' && (
+      <div class="notice stack-3">
+        <p><strong>Rehearsal data ({board.mode}).</strong></p>
+        <p>
+          These numbers are not part of the record. This view appears only in local previews.
+        </p>
+      </div>
+    )}
+
+    <p>
+      {hasScores
+        ? <>Target days {board.first_target_date} to {board.last_target_date}. </>
+        : <>No target day has been scored yet; the first scores appear about three days after the first locked day. </>}
+      Updated {board.generated_utc.replace('T', ' ').replace('Z', ' UTC')}. Benchmark: {board.benchmark}.
+      Contender: {board.contender}, run by this service. Reference: {board.reference}.
+    </p>
+
+    {locks && (
+      <div class="stack-3">
+        <h3>Locking record</h3>
+        <p>
+          Issue days since {locks.first_issue_day}: {locks.on_time} locked before the
+          14:00&nbsp;UTC deadline, {locks.late} locked late, {locks.missing} not locked. Days
+          locked late or not at all are not scored and stay as gaps.
+        </p>
+        <div class="lock-strip" role="img" aria-label={`Locking record: ${locks.on_time} on time, ${locks.late} late, ${locks.missing} not locked`}>
+          {locks.days.map((d: any) => (
+            <span class={`lock-day lock-${d.status.replace(' ', '-')}${d.partial ? ' lock-partial' : ''}`} title={`${d.issue_date}: ${d.status}${d.partial ? ', partial' : ''}`}></span>
+          ))}
+        </div>
+        <p class="muted legend">
+          <span class="lock-day lock-on-time"></span> on time
+          {' '}<span class="lock-day lock-late"></span> late
+          {' '}<span class="lock-day lock-missing"></span> not locked
+          {' '}<span class="lock-day lock-on-time lock-partial"></span> partial (missing slots not scored)
+        </p>
+        <p class="muted" style="font-size: 0.9rem;">
+          Each day's manifest and its timestamp proof are public in the
+          {' '}<a href="/data/#verify">records repository</a>.
+        </p>
+      </div>
+    )}
+
+    {hasScores && <div class="stack-3">
+      <h3>Scores by pollutant and slot</h3>
+      <p class="muted" style="font-size: 0.9rem;">
+        RMSE in µg/m³, the mean of daily values. Each day compares the forecasts on the same
+        stations: those with an observation, a CAMS-MOS value and a {site.contender} value. A day counts
+        only with at least 30 such stations. Gain is the reduction in RMSE relative to CAMS-MOS;
+        a negative gain means a higher RMSE.
+      </p>
+      <div class="table-scroll" role="region" aria-label="Prospective scores by pollutant and slot" tabindex="0">
+        <table>
+          <caption>Prospective scores by pollutant and forecast slot</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pollutant</th>
+              <th scope="col">Slot</th>
+              <th scope="col" class="num">Lead&nbsp;(h)</th>
+              <th scope="col">Valid</th>
+              <th scope="col" class="num">Days</th>
+              <th scope="col" class="num">Stations (mean)</th>
+              <th scope="col" class="num">RMSE CAMS-MOS</th>
+              <th scope="col" class="num">RMSE {site.contender}</th>
+              <th scope="col" class="num">Gain (%)</th>
+              <th scope="col" class="num">RMSE raw ensemble</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cells.map((c: any) => (
+              <tr>
+                <td>{POLLUTANT[c.p] ?? c.p}</td>
+                <td>{c.s}</td>
+                <td class="num">{SLOT[c.s]?.lead}</td>
+                <td>{SLOT[c.s]?.valid}</td>
+                <td class="num">{c.days_scored}</td>
+                <td class="num">{fmt(c.mean_sampling_points, 0)}</td>
+                <td class="num">{fmt(c.rmse_benchmark)}</td>
+                <td class="num">{fmt(c.rmse_contender)}</td>
+                <td class="num">{pct(c.rmse_reduction)}</td>
+                <td class="num">{fmt(c.rmse_raw)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {latestTarget && (
+        <p class="muted" style="font-size: 0.9rem;">
+          Stations compared by country at {latestTarget.replace('T', ' ').replace(':00Z', ' UTC')}{' '}
+          (sampling point and pollutant pairs; CAMS-MOS sometimes publishes no values for whole
+          countries on a day):{' '}
+          {latestCountries.map((r: any) => `${r.country} ${r.sampling_points}`).join(' · ')}.
+        </p>
+      )}
+    </div>}
+
+    {hasScores && board.daily?.date?.length > 0 && <PeriodExplorer daily={board.daily} />}
+
+    {hasScores && <div class="stack-3">
+      <h3>Week by week</h3>
+      {weeks.length === 0 && (
+        <p>No calendar week is complete yet. A week counts once at least four of its days are scored.</p>
+      )}
+      {weeks.length > 0 && (
+        <>
+          <p class="muted" style="font-size: 0.9rem;">
+            Weekly value: the mean over the week's scored days of
+            (MSE<sub>CAMS-MOS</sub> − MSE<sub>{site.contender}</sub>) / (MSE<sub>CAMS-MOS</sub> + MSE<sub>{site.contender}</sub>),
+            computed for each pollutant-slot cell, limited to ±0.15, and averaged over the cells
+            with a counted week. Positive values mean a lower squared error for {site.contender} that week.
+          </p>
+          <div class="table-scroll" role="region" aria-label="Weekly values" tabindex="0">
+            <table>
+              <caption>Weekly aggregate values</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Week starting</th>
+                  <th scope="col" class="num">Cells</th>
+                  <th scope="col" class="num">Weekly value</th>
+                  {frozen && <th scope="col" class="num">Running mean</th>}
+                  {frozen && <th scope="col" class="num">95 % interval</th>}
+                  {frozen && <th scope="col" class="num">E-value</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {weeks.map((w: any) => (
+                  <tr>
+                    <td>{w.week_start}</td>
+                    <td class="num">{w.cells}</td>
+                    <td class="num">{fmt(w.x, 3)}</td>
+                    {frozen && <td class="num">{fmt(w.mean, 3)}</td>}
+                    {frozen && <td class="num">{fmt(w.lower, 3)} to {fmt(w.upper, 3)}</td>}
+                    {frozen && <td class="num">{fmt(w.e_value, 2)}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {frozen ? (
+        <p>
+          Result label: {board.label_verified_improvement
+            ? <span class="badge badge-verified">Verified Improvement</span>
+            : <span>none. The e-value has not reached 20.</span>}
+          {' '}The interval holds for the running mean at every week simultaneously, so it can be
+          read at any time; it is wide in the first months by construction.
+        </p>
+      ) : (
+        <p>
+          The live test, its interval and any result label appear once the <a href="/protocol/">protocol</a>{' '}
+          is frozen. Until then this section is descriptive.
+        </p>
+      )}
+    </div>}
+  </div>
+)}
+
+<style>
+  .lock-strip { display: flex; flex-wrap: wrap; gap: 2px; }
+  .lock-day { display: inline-block; width: 10px; height: 18px; border-radius: 2px; }
+  .legend .lock-day { height: 10px; margin: 0 4px 0 12px; vertical-align: baseline; }
+  .legend .lock-day:first-child { margin-left: 0; }
+  .lock-on-time { background: var(--color-verified); }
+  .lock-late { background: var(--color-pending); }
+  .lock-missing { background: var(--color-border-strong); }
+  .lock-partial { background-image: linear-gradient(to top, var(--color-pending) 50%, transparent 50%); }
+</style>
