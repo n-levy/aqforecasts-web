@@ -51,7 +51,7 @@ const latestCountries = countryRows.filter((r) => r.target_time_utc === latestTa
     <p>
       {hasScores
         ? <>Target days {board.first_target_date} to {board.last_target_date}. </>
-        : <>No target day has been scored yet; the first scores appear about three days after the first locked day. </>}
+        : <>No target day has been scored yet. The first scores appear about three days after the first locked day. </>}
       Updated {board.generated_utc.replace('T', ' ').replace('Z', ' UTC')}. Benchmark: {board.benchmark}.
       Contender: {board.contender}, run by this service. Reference: {board.reference}.
     </p>
@@ -87,8 +87,8 @@ const latestCountries = countryRows.filter((r) => r.target_time_utc === latestTa
       <p class="muted" style="font-size: 0.9rem;">
         RMSE in µg/m³, the mean of daily values. Each day compares the forecasts on the same
         stations: those with an observation, a CAMS-MOS value and a {site.contender} value. A day counts
-        only with at least 30 such stations. Gain is the reduction in RMSE relative to CAMS-MOS;
-        a negative gain means a higher RMSE.
+        only with at least 30 such stations. Gain is the reduction in RMSE relative to CAMS-MOS.
+        A negative gain means a higher RMSE.
       </p>
       <div class="table-scroll" role="region" aria-label="Prospective scores by pollutant and slot" tabindex="0">
         <table>
@@ -147,7 +147,7 @@ const latestCountries = countryRows.filter((r) => r.target_time_utc === latestTa
           <p class="muted" style="font-size: 0.9rem;">
             Weekly value: the mean over the week's scored days of
             (MSE<sub>CAMS-MOS</sub> − MSE<sub>{site.contender}</sub>) / (MSE<sub>CAMS-MOS</sub> + MSE<sub>{site.contender}</sub>),
-            computed for each pollutant-slot cell, limited to ±0.15, and averaged over the cells
+            computed for each pollutant-slot cell, limited to ±0.15 and averaged over the cells
             with a counted week. Positive values mean a lower squared error for {site.contender} that week.
           </p>
           <div class="table-scroll" role="region" aria-label="Weekly values" tabindex="0">
@@ -185,7 +185,7 @@ const latestCountries = countryRows.filter((r) => r.target_time_utc === latestTa
             ? <span class="badge badge-verified">Verified Improvement</span>
             : <span>none. The e-value has not reached 20.</span>}
           {' '}The interval holds for the running mean at every week simultaneously, so it can be
-          read at any time; it is wide in the first months by construction.
+          read at any time. By construction it is wide in the first months.
         </p>
       ) : (
         <p>

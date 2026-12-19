@@ -1,16 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
 ---
-<BaseLayout title="About — European Air Quality Forecasts">
+<BaseLayout title="About | European Air Quality Forecasts">
   <section class="section">
     <div class="container-narrow stack-4">
       <p class="eyebrow">About</p>
       <h1>About this service</h1>
       <p class="hero-sub">
-        European Air Quality Forecasts is an independent evaluation of the operational
-        air-quality forecasts that European institutions and citizens rely on. It asks which
-        forecast, locked before the outcome was known, is closer to what the stations then
-        measured, by how much, and with what confidence.
+        European Air Quality Forecasts is an independent evaluation of operational air-quality
+        forecasts for Europe. Each forecast is locked before the outcome is known. The site then
+        asks which forecast came closer to what the stations measured, by how much and how
+        certain that difference is.
       </p>
     </div>
   </section>
@@ -20,10 +21,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div>
         <h2>Why it exists</h2>
         <p>
-          Building an air-quality forecast has become cheap. Deciding which forecast to trust has
-          not become easier. Most comparisons are made after the fact, on data the forecaster has
-          already seen, and report a ranking without saying how firm it is. This service makes
-          the comparison in advance, in public, under rules fixed beforehand.
+          Air-quality forecasts are now cheap to build, but it is still hard to know which one to
+          trust. Most comparisons are made after the fact, on data the forecaster has already seen.
+          They usually report a ranking without saying how firm it is. Here the forecasts are locked
+          in advance and scored in public under rules that were registered before the first score.
         </p>
       </div>
 
@@ -51,9 +52,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           day, but does not score it under version 1. Until an independent forecast enters, the referee is
           also the only contender. The safeguards,
           and the rule that removes his model from the ranking once anyone else takes part, are
-          set out in the <a href="/protocol/#switch-rule">protocol</a>.
+          set out in the <a href="/protocol/#switch-rule">protocol</a>. The service does not sell
+          forecasts in any evaluation it referees.
         </p>
-        <p>The service never sells a forecast in an evaluation it referees.</p>
         <p>
           Nir's current employment is unrelated to air quality, atmospheric science or
           environmental forecasting. His employer does not fund this work, has no
@@ -67,8 +68,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <p>
           The evaluation is conducted independently of the Copernicus Atmosphere Monitoring
           Service and of the European Environment Agency. Neither has reviewed or endorsed it.
-          The contender's result is a post-processing insight an operational service could adopt.
-          It is not a judgement on whether that service is fit for its purpose.
+          If the contender does well, an operational service could adopt the correction as a
+          post-processing step. A good result for the contender says nothing about whether CAMS is
+          fit for its purpose.
         </p>
         <p>
           This site does not issue air-quality forecasts for public use. For current air quality
@@ -80,9 +82,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div>
         <h2>What comes next</h2>
         <p>
-          The next steps are to freeze the protocol and start locking forecasts daily. Later
-          extensions under consideration, all within air quality, are scoring of limit-value
-          exceedances, longer forecast horizons, and further public forecasts that meet the
+          The protocol was frozen and registered in December 2026. The record starts on {site.recordStart}.
+          Later extensions under consideration, all within air quality, are scoring of limit-value
+          exceedances, longer forecast horizons and further public forecasts that meet the
           inclusion criteria.
         </p>
       </div>
