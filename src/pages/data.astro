@@ -2,13 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 ---
-<BaseLayout title="Data — European Air Quality Forecasts">
+<BaseLayout title="Data | European Air Quality Forecasts">
   <section class="section">
     <div class="container-narrow stack-4">
       <p class="eyebrow">Data</p>
       <h1>Data and code</h1>
       <p class="hero-sub">
-        What is published, under which licence, and how to check that a forecast was locked
+        What is published, under which licence and how to check that a forecast was locked
         before its outcome.
       </p>
     </div>
@@ -18,27 +18,27 @@ import { site } from '../data/site';
     <div class="container-narrow stack-5">
       <div>
         <h2 id="available">Available now</h2>
+        <h3>The contender's paper (PR30): tables, figures and code</h3>
         <p>
-          <strong>The contender's paper (PR30): tables, figures and code.</strong>
-          {' '}{site.pr30Paper.depositPublished
+          {site.pr30Paper.depositPublished
             ? <>Zenodo, version 2.0, <a href={`https://doi.org/${site.pr30Paper.dataDoi}`} rel="noopener">doi:{site.pr30Paper.dataDoi}</a>.</>
             : <>To be deposited on Zenodo, version 2.0, with the preprint.</>}
-          {' '}Tables and figures CC&nbsp;BY&nbsp;4.0, code MIT; every table behind a number in the
-          paper and the scripts that produced them.
+          {' '}The deposit holds every table behind a number in the paper and the scripts that
+          produced them. Tables and figures are under CC&nbsp;BY&nbsp;4.0, code under MIT.
         </p>
         <p>
-          Version 1.0.3 of the same Zenodo record accompanied a superseded version of the preprint;
-          see the <a href="/evidence/#correction-note">correction note</a>.
+          Version 1.0.3 of the same Zenodo record accompanied a superseded version of the preprint (see the <a href="/evidence/#correction-note">correction note</a>).
+
         </p>
       </div>
 
       <div>
-        <h2 id="planned">Once forecast locking starts</h2>
-        <p>Nothing in this list exists yet. Each item will be linked here when it does.</p>
+        <h2 id="planned">From the start of the record</h2>
+        <p>These files are published from the first locked day of the record ({site.recordStart}). Each item will be linked here once it is available.</p>
         <dl class="spec-list">
           <dt>Daily manifest</dt>
           <dd>
-            The SHA-256 hash of every file locked that day (forecasts, and the observation files
+            The SHA-256 hash of every file locked that day (the forecasts and the observation files
             the contender read), with a timestamp proof from a third party. Published in a
             public repository before the 14:00 UTC deadline.
           </dd>
@@ -46,7 +46,7 @@ import { site } from '../data/site';
           <dt>Forecast files</dt>
           <dd>
             Benchmark, reference and contender forecasts per station (PR30 with the raw-ensemble
-            values it used, and the unscored 30d-RBC series), released after their target time at
+            values it used, plus the unscored 30d-RBC series), released after their target time at
             {' '}<a href="https://data.aqforecasts.com/">data.aqforecasts.com</a>. CC&nbsp;BY&nbsp;4.0.
           </dd>
 
@@ -68,9 +68,9 @@ import { site } from '../data/site';
         <h2 id="observations">Observations</h2>
         <p>
           Station observations come from the European Environment Agency. They are not
-          republished here until the terms for doing so have been confirmed; the EEA has been
+          republished here until the terms for doing so have been confirmed. The EEA has been
           asked. The retrieval scripts are published instead, so the scores can be reproduced
-          from the source, and the hash of every frozen observation file is published, so a
+          from the source. The hash of every frozen observation file is also published, so a
           later release can be checked against it.
         </p>
       </div>
@@ -86,19 +86,20 @@ import { site } from '../data/site';
           <li>Find that hash in the manifest for the day the forecast was issued.</li>
           <li>
             Check the manifest's OpenTimestamps proof (the <code>.ots</code> file beside it), for
-            example with <code>ots verify</code>. It shows that the manifest, and so the
-            forecast, existed before the forecast's target time.
+            example with <code>ots verify</code>. It shows that the manifest (and so the
+            forecast) existed before the forecast's target time.
           </li>
         </ol>
         <p>
           The scoring code includes a command that checks every file of a day's lock against its
           manifest in one step.
         </p>
+        <h3>Where the manifests are</h3>
         <p>
-          <strong>Where the manifests are.</strong> From the first locked day, each day's manifest
+          From the first locked day, each day's manifest
           and its timestamp proof are committed, before the deadline, to the public
           {' '}<a href={site.recordsUrl} rel="noopener">records repository</a>, together with the
-          score tables and the data behind the board. Files there are never replaced; the
+          score tables and the data behind the board. Files there are never replaced. The
           repository's history shows when each was added.
         </p>
         <p>
@@ -109,19 +110,22 @@ import { site } from '../data/site';
 
       <div>
         <h2 id="sources">Sources and attribution</h2>
+        <h3>Forecasts</h3>
         <p>
-          <strong>Forecasts.</strong> CAMS European air quality forecasts optimised at
-          observation sites, and the CAMS regional ensemble, from the Atmosphere Data Store
+          CAMS European air quality forecasts optimised at
+          observation sites and the CAMS regional ensemble, from the Atmosphere Data Store
           (<a href="https://doi.org/10.24381/2cce4067" rel="noopener">doi:10.24381/2cce4067</a>).
           Generated using Copernicus Atmosphere Monitoring Service Information 2024–2026.
         </p>
+        <h3>Corrected forecasts and scores</h3>
         <p>
-          <strong>Corrected forecasts and scores.</strong> Contains modified Copernicus
+          Contains modified Copernicus
           Atmosphere Monitoring Service Information 2024–2026. Neither the European Commission
           nor ECMWF is responsible for any use that may be made of the information it contains.
         </p>
+        <h3>Observations</h3>
         <p>
-          <strong>Observations.</strong> Source: European Environment Agency, air-quality
+          Source: European Environment Agency, air-quality
           download service.
         </p>
         <p>

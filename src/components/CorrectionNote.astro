@@ -10,12 +10,12 @@ const revised = site.pr30Paper.preprintRevised;
     An earlier version of this work, posted as a preprint (<a href={v1.ssrn} rel="noopener">SSRN 7701024</a>,
     {' '}{v1.version}, <em>{v1.title}</em>), used as its benchmark the mean of CAMS-MOS and the raw CAMS
     ensemble value at the station, not CAMS-MOS alone. Its results are therefore not valid as a comparison
-    with CAMS-MOS, and they are superseded by the current version
+    with CAMS-MOS. They are superseded by the current version
     {' '}{revised
-      ? <>(version 2 of the same SSRN entry; Sect. 2.6 describes the correction).</>
+      ? <>(version 2 of the same SSRN entry, whose Sect. 2.6 describes the correction).</>
       : <>(the manuscript above, to be posted as version 2 of the same SSRN entry; its Sect. 2.6 describes the correction).</>}
     {' '}{site.pr30Paper.depositPublished
-      ? <>The earlier version, with its data and code, remains available for traceability on Zenodo (<a href={`https://doi.org/${site.pr30Paper.dataDoi}`} rel="noopener">version 2.0</a>, folder superseded/, and <a href={`https://doi.org/${v1.dataDoi}`} rel="noopener">version 1.0.3</a>).</>
+      ? <>The earlier version, with its data and code, remains available for traceability on Zenodo (<a href={`https://doi.org/${site.pr30Paper.dataDoi}`} rel="noopener">version 2.0</a>, folder superseded/, as well as <a href={`https://doi.org/${v1.dataDoi}`} rel="noopener">version 1.0.3</a>).</>
       : <>The earlier version's data and code remain available for traceability on Zenodo (version 1.0.3, <a href={`https://doi.org/${v1.dataDoi}`} rel="noopener">doi:{v1.dataDoi}</a>).</>}
   </p>
 </div>

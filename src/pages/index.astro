@@ -4,7 +4,7 @@ import StatusBand from '../components/StatusBand.astro';
 import { site } from '../data/site';
 import Pr30Paper from '../components/Pr30Paper.astro';
 ---
-<BaseLayout title="European Air Quality Forecasts — independent evaluation">
+<BaseLayout title="European Air Quality Forecasts">
   <section class="section-hero">
     <div class="container">
       <p class="hero-eyebrow">Independent evaluation</p>
@@ -44,8 +44,7 @@ import Pr30Paper from '../components/Pr30Paper.astro';
           At the start, one statistical correction of CAMS-MOS written by the author of this
           site: {site.contender}, a pooled recalibration of CAMS-MOS on itself and the raw CAMS
           ensemble, refitted daily on the last 30 days (see the <a href="/methods/#correction">methods</a>
-          &#32;and the disclosure below). Forecasts from outside teams can enter from version 2 of the
-          protocol; see the <a href="/participate/">entry conditions</a>.
+          &#32;and the disclosure below). Forecasts from outside teams can enter from version 2 of the protocol (see the <a href="/participate/">entry conditions</a>).
         </dd>
 
         <dt>Observations</dt>
@@ -69,32 +68,22 @@ import Pr30Paper from '../components/Pr30Paper.astro';
   <section class="section">
     <div class="container">
       <h2>How it works</h2>
-      <div class="grid-3 stack-3">
-        <div class="card">
-          <h3 style="margin-top: 0;">Locked before the outcome</h3>
-          <p class="muted">
-            Every forecast file is hashed when it is issued, and the hash is published with an
-            independent timestamp. Once the forecast's target time has passed, the file itself is
-            released as open data.
-          </p>
-          <p><a href="/protocol/#locking">Locking →</a></p>
-        </div>
-        <div class="card">
-          <h3 style="margin-top: 0;">Scored against observations</h3>
-          <p class="muted">
-            Forecasts are scored against station observations under a protocol fixed in advance.
-            The scoring code is open, so anyone can recompute the results.
-          </p>
-          <p><a href="/protocol/#scoring">Scoring →</a></p>
-        </div>
-        <div class="card">
-          <h3 style="margin-top: 0;">Uncertainty stated</h3>
-          <p class="muted">
-            A difference between two forecasts is reported with its statistical uncertainty, and
-            is called an improvement only when the test fixed in the protocol supports it.
-          </p>
-          <p><a href="/protocol/#inference">Inference →</a></p>
-        </div>
+      <div class="stack-3">
+        <p>
+          Every forecast file is hashed when it is issued. The hash goes into a daily manifest that
+          a third party timestamps. The file itself is released as open data once its target
+          time has passed (<a href="/protocol/#locking">locking</a>).
+        </p>
+        <p>
+          Scores come from station observations under a protocol registered before the record
+          started. The scoring code is open, so anyone can recompute the results
+          (<a href="/protocol/#scoring">scoring</a>).
+        </p>
+        <p>
+          Each difference between two forecasts is shown with its statistical uncertainty. The site
+          calls a difference an improvement only when the test fixed in the protocol supports it
+          (<a href="/protocol/#inference">inference</a>).
+        </p>
       </div>
     </div>
   </section>
@@ -110,7 +99,7 @@ import Pr30Paper from '../components/Pr30Paper.astro';
 
   <section class="section">
     <div class="container">
-      <h2>Who runs this, and the conflict of interest</h2>
+      <h2>Who runs this and the conflict of interest</h2>
       <div class="notice stack-3">
         <p>
           The service is run by Nir Levy, who also wrote the correction that is evaluated
@@ -118,8 +107,8 @@ import Pr30Paper from '../components/Pr30Paper.astro';
           doing well. Until an independent forecast enters, the referee is also the only contender.
         </p>
         <p>
-          The safeguards are a protocol frozen in advance, forecasts timestamped by a third party,
-          and open scoring code. When the first external team submits a forecast, or the first
+          To limit this conflict, the protocol was registered before the record started, forecasts
+          are timestamped by a third party and the scoring code is open. When the first external team submits a forecast, or the first
           sponsor or paying user appears, the author's model stops being ranked and stays on the
           board only as a labelled reference baseline.
         </p>

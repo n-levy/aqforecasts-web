@@ -3,22 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 const p = site.pr30Paper;
 ---
-<BaseLayout title="Methods — European Air Quality Forecasts">
+<BaseLayout title="Methods | European Air Quality Forecasts">
   <section class="section">
     <div class="container-narrow stack-4">
       <p class="eyebrow">Methods</p>
       <h1>The methods in detail</h1>
       <p class="hero-sub">
-        How the numbers on this site are computed, what each method assumes, and what it cannot
-        show. The <a href="/protocol/">Protocol</a> states the rules; this page explains the
+        How the numbers on this site are computed, what each method assumes and what it cannot
+        show. The <a href="/protocol/">Protocol</a> states the rules. This page explains the
         statistics behind them.
       </p>
       <div class="notice stack-3">
-        <p><strong>The prospective evaluation has not started.</strong></p>
+        <p><strong>The prospective record starts on {site.recordStart}.</strong></p>
         <p>
           Sections 1 to 3 describe the data, the contender and the scores. Sections 4 to 9
           describe the prospective evaluation under the frozen version 1.0 protocol.
-          The formulas for the prospective part, and the code that computes them, were
+          The formulas for the prospective part and the code that computes them were
           checked on 22 November 2026 against the authors' final versions of the cited papers
           and, numerically, against software published by the first author of the confidence
           sequence paper.
@@ -31,23 +31,26 @@ const p = site.pr30Paper;
     <div class="container-narrow stack-5">
       <div>
         <h2 id="data">1. Data and matching</h2>
+        <h3>Forecasts</h3>
         <p>
-          <strong>Forecasts.</strong> The Copernicus Atmosphere Monitoring Service publishes a raw
+          The Copernicus Atmosphere Monitoring Service publishes a raw
           regional ensemble forecast and a station-level product, CAMS-MOS, for NO₂, O₃, PM10
           and PM2.5. CAMS-MOS fits one statistical model over the whole European domain and
           rebuilds it each day from the last three days of observations. All forecasts used here
           are issued at 00 UTC. Four slots are evaluated: A, 16 hours ahead for 16:00 UTC; B, 40
           hours ahead for 16:00 UTC; C, 24 hours ahead for 00:00 UTC; D, 48 hours ahead for
-          00:00 UTC. A pollutant and a slot together are called a cell; there are 16.
+          00:00 UTC. A pollutant and a slot together are called a cell, which gives 16 cells.
         </p>
+        <h3>Observations</h3>
         <p>
-          <strong>Observations.</strong> Hourly measurements at stations of the European
+          Hourly measurements at stations of the European
           Environment Agency network, matched to the forecast's target hour. Observations are
           assumed to be available 48 hours after the hour they describe, which is what a system
           running in real time could rely on.
         </p>
+        <h3>Stations</h3>
         <p>
-          <strong>Stations.</strong> CAMS-MOS is produced at background stations only. Traffic
+          CAMS-MOS is produced at background stations only. Traffic
           and industrial sites are not covered. Station counts differ by pollutant, so only relative differences are comparable
           across pollutants.
         </p>
@@ -57,7 +60,7 @@ const p = site.pr30Paper;
         <h2 id="correction">2. The correction being evaluated</h2>
         <p>
           The contender run by this service is PR30, a pooled recalibration of CAMS-MOS over a
-          30-day window. For each pollutant and slot, and for each hour forecast, it fits one
+          30-day window. For each pollutant, slot and hour forecast, it fits one
           linear regression over all stations together: the error of CAMS-MOS (observation minus
           CAMS-MOS) on CAMS-MOS itself and on RAW, the raw CAMS regional ensemble averaged over a
           40 km neighbourhood of the station. The fit uses the last 30 days of records whose
@@ -65,11 +68,11 @@ const p = site.pr30Paper;
         </p>
         <p><code>forecast = CAMS-MOS + α + β·RAW + γ·CAMS-MOS</code>, with α, β and γ refitted for every hour forecast.</p>
         <p>
-          It is the method of the operator's manuscript (not yet peer reviewed; an earlier version
-          is superseded, see the <a href="/evidence/#correction-note">correction note</a>), where it is
-          called G in the registered protocols (OSF 2ehj9 and zce98). RAW for the issue day is
+          It is the method of the operator's manuscript, which is not yet peer reviewed. In the
+          manuscript's registered protocols (OSF 2ehj9 and zce98) it is called G. An earlier version
+          of the manuscript is superseded (see the <a href="/evidence/#correction-note">correction note</a>). RAW for the issue day is
           retrieved from the gridded CAMS ensemble when the forecast is locked. A station without
-          RAW that day receives no contender forecast and is not scored there; the share of such
+          RAW that day receives no contender forecast and is not scored there. The share of such
           stations is reported daily. Nothing is filled in.
         </p>
         <p>
@@ -84,7 +87,7 @@ const p = site.pr30Paper;
         <p>
           <strong>RMSE</strong> is the square root of the mean squared difference between
           forecast and observation. <strong>MAE</strong> is the mean absolute difference. Both
-          are in µg/m³, and lower is better.
+          are in µg/m³. Lower is better.
         </p>
         <p>
           <strong>Gain</strong> is the percentage by which a forecast's RMSE is below that of
@@ -102,17 +105,18 @@ const p = site.pr30Paper;
           stations on the same day cannot inflate the evidence.
         </p>
         <p>
-          The daily numbers for the benchmark, <var>L<sub>b</sub></var>, and for a contender,
-          {' '}<var>L<sub>k</sub></var>, are combined into a relative difference:
+          The daily numbers for the benchmark (<var>L<sub>b</sub></var>) and for a contender
+          (<var>L<sub>k</sub></var>) are combined into a relative difference:
         </p>
         <p><code>r = (L<sub>b</sub> − L<sub>k</sub>) ÷ (L<sub>b</sub> + L<sub>k</sub>)</code></p>
         <p>
           It is positive on a day when the contender's error is smaller, zero when the two are
-          equal, and always between −1 and 1. Being relative, it is comparable across pollutants
+          equal. It always lies between −1 and 1. Being relative, it is comparable across pollutants
           and seasons with very different error levels.
         </p>
+        <h3>Why weeks</h3>
         <p>
-          <strong>Why weeks.</strong> Daily values of <var>r</var> are strongly related from one
+          Daily values of <var>r</var> are strongly related from one
           day to the next: in the 2025 data the correlation between consecutive days was about
           0.5 for a single cell and about 0.75 for the average over cells. The method of
           section 5 remains formally correct on such data, but what it then certifies is that
@@ -127,12 +131,12 @@ const p = site.pr30Paper;
           A week counts if at least four of its days were scored. The weekly mean is capped at
           ±0.15, which makes it bounded within a narrow range, as section 5 requires to reach a
           conclusion in months and not years. The cap mostly limits a contender's best weeks,
-          so it works against a contender that is ahead, not for it.
+          so it works against a contender that is ahead.
         </p>
         <p>
           The weekly relative difference is not the RMSE gain. A forecast can be ahead on one
-          and not the other when a few days with very large errors dominate. The board shows the
-          plain RMSE and MAE beside the test, and the two answer slightly different questions.
+          and not the other when a few days with very large errors dominate. The two measures answer
+          slightly different questions, so the board shows the plain RMSE and MAE beside the test.
         </p>
       </div>
 
@@ -140,7 +144,7 @@ const p = site.pr30Paper;
         <h2 id="sequence">5. A test that can be watched</h2>
         <p>
           An ordinary significance test is valid if it is looked at once, at a time chosen in
-          advance. A public board is looked at continually, and a result is noticed on the day
+          advance. A public board is looked at continually. A result is noticed on the day
           it first looks significant. Checked that way, an ordinary 5&nbsp;% test is wrong far
           more often than 5&nbsp;% of the time.
         </p>
@@ -167,68 +171,76 @@ const p = site.pr30Paper;
           at least 95&nbsp;% all of them contain the quantity they estimate (the
           empirical-Bernstein construction, with the boundary of Howard and others, 2021).
         </p>
-        <p><strong>What they assume.</strong> Only that each weekly value lies within the declared range, which holds by construction, and that weeks are added in order.</p>
+        <h3>What they assume</h3>
+        <p>They assume only two things. Each weekly value lies within the declared range, which holds by construction. Weeks are added in order.</p>
+        <h3>What they estimate</h3>
         <p>
-          <strong>What they estimate.</strong> The average, over the weeks so far, of the
+          The average, over the weeks so far, of the
           expected weekly difference given everything known before each week was scored. In
           plain terms: how far ahead the contender has been, on average, over the period
           watched. It is not a forecast of future performance.
         </p>
+        <h3>How long it takes</h3>
         <p>
-          <strong>How long it takes.</strong> A replay on the 2025 and 2026 data of the contender's
+          A replay on the 2025 and 2026 data of the contender's
           paper suggests that a difference of the size found there would be established for the
-          overall comparison after about six to nine months (27 and 39 weeks), and that the
+          overall comparison after about six to nine months (27 and 39 weeks). The
           smallest differences would take well over a year. These figures are indicative only.
         </p>
       </div>
 
       <div>
-        <h2 id="multiplicity">6. Sixteen cells, labels, and any period you choose</h2>
+        <h2 id="multiplicity">6. Sixteen cells, labels and periods you choose</h2>
+        <h3>The overall comparison</h3>
         <p>
-          <strong>The overall comparison.</strong> Each week, the relative differences of the 16
+          Each week, the relative differences of the 16
           cells are averaged with equal weight. One test at the 5&nbsp;% level is kept for that
-          average. This is the comparison that can earn a label, and being a single comparison
+          average. This is the comparison that can earn a label. As a single comparison
           it needs no adjustment.
         </p>
+        <h3>The cells</h3>
         <p>
-          <strong>The cells.</strong> Each cell has its own e-process. To limit false findings
+          Each cell has its own e-process. To limit false findings
           among 16 cells watched together, the e-BH procedure of Wang and Ramdas (2022) is
           applied to them. It keeps the expected share of false findings among the cells flagged
           at or below 5&nbsp;%, whatever the dependence between cells. The guarantee applies to
-          the set of cells flagged at any one time, which is what the board shows; a cell can lose
+          the set of cells flagged at any one time, which is what the board shows. A cell can lose
           its flag later. Cells are shown as
           information and do not earn labels on their own. At the differences seen so far, few
           cells would be flagged in a first year.
         </p>
+        <h3>Any period you choose</h3>
         <p>
-          <strong>Any period you choose.</strong> The leaderboard will also let a visitor pick a
+          The leaderboard will also let a visitor pick a
           period and see the scores and their difference for it, with an interval computed by
           resampling blocks of days so that the relation between neighbouring days is respected.
           That interval is reliable for a period chosen before looking. If several periods are
-          tried and the most favourable one is reported, it is too narrow, and nothing on this
-          site can correct for that. The explorer informs; only the test above confers a label.
+          tried and the most favourable one is reported, it is too narrow. Nothing on this
+          site can correct for that. The explorer is descriptive. Only the test above can earn a label.
         </p>
       </div>
 
       <div>
         <h2 id="missed">7. Missed days and missing stations</h2>
+        <h3>A missed or partial day</h3>
         <p>
-          <strong>A missed or partial day.</strong> If the benchmark could not be captured and
+          If the benchmark could not be captured and
           locked in time, the day is left out for every forecast and recorded. If CAMS had
           published only part of the forecast by 13:07 UTC, the day is locked as partial and the
           missing slots are left out. The contender is locked with the benchmark, but it can be
-          missing on its own: PR30 needs the raw ensemble for the issue day, and a pollutant and
+          missing on its own: PR30 needs the raw ensemble for the issue day. A pollutant and
           slot for which that is missing at 13:07 UTC has no PR30 forecast. Such a missed
           contender cell is left out for every forecast and shown on the board. Nothing is filled
           in, for the benchmark or the contender. Rules for forecasts from outside teams will come
           with version 2 of the protocol.
         </p>
+        <h3>Missing stations</h3>
         <p>
-          <strong>Missing stations.</strong> Each day is scored on the stations that report that
+          Each day is scored on the stations that report that
           day and for which every forecast being compared exists. All forecasts are therefore
           compared on the same stations. A day on which fewer than 30 stations report for a
-          pollutant and slot is recorded and left out for every forecast, so that a handful of
-          sites never stands in for Europe. This does not affect the validity of the interval,
+          pollutant and slot is recorded and left out for every forecast, so that no day is scored on a
+          handful of sites. This does not affect the validity of the interval,
           only what the daily number represents. In 2025 it would have removed a few ozone days
           and none for the other pollutants.
         </p>
@@ -243,11 +255,11 @@ const p = site.pr30Paper;
           consecutive days, so that relations between neighbouring days, including the weekly
           cycle of traffic pollutants, stay inside the blocks. Each resampled day carries all 16
           cells, so relations between cells on the same day are kept too. Blocks of 7 and 28 days
-          are reported as a check; 10,000 resamples are drawn with a published random seed.
-          Moving blocks are used rather than blocks of random length because, for the same
+          are reported as a check. 10,000 resamples are drawn with a published random seed.
+          Moving blocks are preferred to blocks of random length because, for the same
           average length, they estimate the variance more precisely (Lahiri, 1999). Across a
           family of tests declared in advance, the Benjamini–Hochberg procedure limits the expected
-          share of false findings among those declared significant to 5&nbsp;%; the stricter
+          share of false findings among those declared significant to 5&nbsp;%. The stricter
           Benjamini–Yekutieli procedure, which holds whatever the dependence between tests, is
           reported beside it. The report also re-scores the window on the
           verified observations and gives both sets of figures.

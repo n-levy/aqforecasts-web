@@ -16,7 +16,7 @@ export const site = {
   // The live test, its interval and result labels are shown only once the
   // protocol is frozen and registered. Until then the live board is descriptive.
   protocolFrozen: true,
-  // Protocol version 1.0: contender, its name in the manuscript's registered protocols, and the planned start.
+  // Protocol version 1.0: contender, its name in the manuscript's registered protocols and the planned start.
   // The start is the first Monday after registration.
   contender: 'PR30',
   protocolVersion: 'v1.0, frozen 18 Dec 2026',
