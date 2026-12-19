@@ -2,7 +2,7 @@
 // Runs as "prebuild". The source is the public records branch of the pipeline
 // repository. BOARD_URL overrides it (e.g. the dryrun board for a local
 // rehearsal, with SHOW_REHEARSAL=1); GITHUB_TOKEN, if set, is sent for a private
-// repository. Any failure leaves no board.json, and the site then shows its
+// repository. Any failure leaves no board.json. The site then shows its
 // "no results yet" notice instead of the board.
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 

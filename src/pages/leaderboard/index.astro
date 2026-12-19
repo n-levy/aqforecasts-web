@@ -22,8 +22,8 @@ import { site } from '../../data/site';
         <div class="notice stack-3">
           <p><strong>No results yet.</strong></p>
           <p>
-            The record begins on the first locked day after the <a href="/protocol/">protocol</a>
-            &#32;is frozen and registered, planned for {site.recordStart}. Nothing from before that
+            The record begins on {site.recordStart}, the first locked day after the
+            <a href="/protocol/">protocol</a> was frozen and registered. Nothing from before that
             date will be added to it. The first scores appear about three days after the first
             locked day, once that day's observations are frozen.
           </p>
@@ -39,9 +39,7 @@ import { site } from '../../data/site';
         </ul>
         <p>
           It will also let you choose a period and see the scores for it. The live test, its
-          interval and any result label are computed week by week from the start of the record,
-          and appear only once the protocol is frozen. Until then the board reports scores
-          descriptively.
+          interval and any result label are computed week by week from the start of the record.
         </p>
       </LiveBoard>
     </div>
