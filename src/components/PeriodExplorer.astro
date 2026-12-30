@@ -9,9 +9,9 @@ const first = daily.date[0];
 const last = daily.date[daily.date.length - 1];
 ---
 <div class="stack-3" id="explorer">
-  <h3>Any period you choose</h3>
+  <h3>Choose the comparison period</h3>
   <p class="muted" style="font-size: 0.9rem;">
-    Scores for a period of your choice. The interval is for the mean over days of the daily
+    Choose the time period of comparison between forecasting models. The interval is for the mean over days of the daily
     difference (MSE<sub>CAMS-MOS</sub> − MSE<sub>{site.contender}</sub>) / (MSE<sub>CAMS-MOS</sub> + MSE<sub>{site.contender}</sub>),
     averaged over the cells scored each day. It comes from resampling blocks of 14
     consecutive days (7 for periods under 28 days), so that the relation between neighbouring
