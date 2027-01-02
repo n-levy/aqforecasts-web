@@ -211,12 +211,20 @@ const p = site.pr30Paper;
         </p>
         <h3>Choose the comparison period</h3>
         <p>
-          The leaderboard will also let a visitor pick a
-          period and see the scores and their difference for it, with an interval computed by
-          resampling blocks of days so that the relation between neighbouring days is respected.
+          On the results page a visitor can choose pollutants, target times, lead times and a
+          period. For each day and cell, the daily gain is <code>100 × (1 − RMSE of {site.contender} ÷ RMSE
+          of CAMS-MOS)</code>, from that day's RMSE. The main chart shows its mean over the chosen
+          cells with equal weight. The average is the mean over the days on which all chosen cells
+          were scored. Other days are shown paler and left out of it. The grid and the score table
+          instead compare the mean RMSEs of the period, so they can differ slightly.
+        </p>
+        <p>
+          The interval for the average resamples blocks of 14 consecutive days (7 for periods under
+          28 days, none under 14 days), so that the relation between neighbouring days is respected.
           That interval is reliable for a period chosen before looking. If several periods are
           tried and the most favourable one is reported, it is too narrow. Nothing on this
-          site can correct for that. The explorer is descriptive. Only the test above can earn a label.
+          site can correct for that. This view is descriptive. Only the test above, which uses the
+          relative difference in squared error, can earn a label.
         </p>
       </div>
 

@@ -6,14 +6,17 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title: string;
   description?: string;
+  /** Set when the same content has its main address elsewhere. */
+  canonicalPath?: string;
 }
 
 const {
   title,
   description = 'Independent, prospective evaluation of operational air-quality forecasts in Europe, benchmarked against the Copernicus CAMS-MOS forecast and scored on EEA station observations.',
+  canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const canonical = new URL(canonicalPath, Astro.site).toString();
 ---
 <!doctype html>
 <html lang="en">
@@ -24,6 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="European Air Quality Forecasts" />

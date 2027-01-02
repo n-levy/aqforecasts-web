@@ -1,0 +1,294 @@
+---
+// The results page: headline, one central chart, four smaller panels, tables.
+// Everything comes from the pipeline's board.json, read at build time. Without a
+// board (or with rehearsal data in a public build) the slot is shown instead.
+import { site } from '../data/site';
+import { gain, headline, num, POLLUTANT, POLLUTANTS, SLOT, SLOTS } from '../lib/board.js';
+
+const found = import.meta.glob('../data/live/board.json', { eager: true, import: 'default' });
+let board: any = Object.values(found)[0] ?? null;
+if (board && board.mode !== 'live' && import.meta.env.SHOW_REHEARSAL !== '1') board = null;
+if (board && !(board.last_target_date && board.daily?.date?.length)) board = null;
+
+const contender = site.contender;
+const head = board ? headline(board, contender) : null;
+const locks = board?.locks ?? null;
+const weeks: any[] = board?.aggregate?.series ?? [];
+const verified = Boolean(board?.label_verified_improvement);
+const cells: any = board?.cells ?? {};
+const slug = (s: string) => s.replace(' ', '-');
+
+// Country counts at the latest target time of each day.
+const countries: Record<string, { time: string; n: Record<string, number> }> = {};
+for (const r of board?.country_counts ?? []) {
+  const day = r.target_time_utc.slice(0, 10);
+  if (!countries[day] || r.target_time_utc > countries[day].time) countries[day] = { time: r.target_time_utc, n: {} };
+  if (r.target_time_utc === countries[day].time) countries[day].n[r.country] = r.sampling_points;
+}
+
+// Only what the page uses.
+const data = board && {
+  contender,
+  daily: { date: board.daily.date, cell: board.daily.cell, n: board.daily.n, rmse_b: board.daily.rmse_b, rmse_k: board.daily.rmse_k },
+  cells: Object.fromEntries(Object.entries(cells).map(([k, c]: [string, any]) => [k, {
+    raw: c.rmse_raw, maeB: c.mae_benchmark, maeK: c.mae_contender,
+  }])),
+  weeks,
+  threshold: board.parameters.e_threshold,
+  countries,
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+{!board && <slot />}
+{board && head && (
+  <div class="results" id="prospective">
+    <section class="hero">
+      <div class="container hero-grid">
+        <h1>{head.title}</h1>
+        <div>
+          <p>{head.ranges} {head.mae} {head.basis}</p>
+          <p class="small">
+            CAMS-MOS is the Copernicus station forecast. {contender} is a daily statistical
+            correction of it, written by the operator of this site, who has an interest in its
+            doing well. <a href="/#conflict">How this is handled</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    {board.mode !== 'live' && (
+      <div class="container"><p class="notice"><strong>Rehearsal data ({board.mode}).</strong> Not part of the record. Shown only in local previews.</p></div>
+    )}
+
+    <div class="container" id="explorer">
+      <noscript><p class="notice" style="margin-top: 1rem;">The charts need JavaScript. The tables below work without it.</p></noscript>
+
+      <div class="controls" id="r-controls">
+        <div><span class="lbl">Pollutant</span>
+          <div class="seg" data-group="pollutant" role="group" aria-label="Pollutant">
+            <button type="button" data-v="all">All</button>
+            {POLLUTANTS.map((p) => <button type="button" data-v={p}>{(POLLUTANT as any)[p]}</button>)}
+          </div></div>
+        <div><span class="lbl">Forecast for</span>
+          <div class="seg" data-group="time" role="group" aria-label="Forecast for">
+            <button type="button" data-v="all">Both times</button>
+            <button type="button" data-v="16">16:00 UTC</button>
+            <button type="button" data-v="00">00:00 UTC</button>
+          </div></div>
+        <div><span class="lbl">Lead time</span>
+          <div class="seg" data-group="lead" role="group" aria-label="Lead time">
+            <button type="button" data-v="all">Both</button>
+            <button type="button" data-v="1">16–24 h ahead</button>
+            <button type="button" data-v="2">40–48 h ahead</button>
+          </div></div>
+        <div><span class="lbl">Period</span>
+          <div class="dates">
+            <input type="date" id="r-from" aria-label="From" /><span>to</span>
+            <input type="date" id="r-to" aria-label="To" />
+          </div></div>
+        <div><span class="lbl">Quick periods</span>
+          <div class="seg" data-group="quick" role="group" aria-label="Quick periods">
+            <button type="button" data-v="7">7 days</button>
+            <button type="button" data-v="30">30 days</button>
+            <button type="button" data-v="0">All</button>
+          </div></div>
+      </div>
+      <button type="button" class="plain more" id="r-more" aria-expanded="false" aria-controls="r-controls">Time, lead and period</button>
+
+      <section class="main-chart" aria-labelledby="r-title">
+        <div class="row">
+          <div>
+            <h2 id="r-title">{contender}'s error compared with CAMS-MOS's, day by day</h2>
+            <p class="small" id="r-selection"></p>
+          </div>
+          <div class="seg" data-group="view" role="group" aria-label="Chart shows">
+            <button type="button" data-v="gain">Difference in error</button>
+            <button type="button" data-v="rmse">Both forecasts</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="figure" aria-live="polite"><strong id="r-number"></strong><span class="small" id="r-number-text"></span></div>
+          <p class="key small">
+            <span><i class="k-contender"></i><span id="r-key-contender"></span></span>
+            <span><i class="k-benchmark"></i><span id="r-key-benchmark"></span></span>
+          </p>
+        </div>
+        <div class="plot" id="r-plot">
+          <svg id="r-chart" height="380" role="img" aria-label="Daily comparison of the two forecasts. The same numbers are in the Daily table below."></svg>
+          <div class="tip" id="r-tip" hidden></div>
+        </div>
+        <div class="row foot">
+          <p class="small" id="r-note"></p>
+          <button type="button" class="plain" id="r-reset">Reset selection</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="panels">
+      <div class="container panel-grid">
+        <section>
+          <h3>Where the difference arises</h3>
+          <p class="small">Reduction in RMSE by {contender} relative to CAMS-MOS in the chosen period. Positive: {contender}'s error is lower. Select a cell to show it above.</p>
+          <div class="heat" id="r-heat"></div>
+        </section>
+        <section>
+          <h3>{verified ? 'The registered test verifies an improvement' : 'The registered test has not reached its threshold'}</h3>
+          <p class="small">E-value of the <a href="/methods/#sequence">registered weekly test</a>. An improvement is called verified at {data!.threshold}. This panel always uses the whole record and ignores the choices above.</p>
+          {weeks.length > 0
+            ? <svg id="r-test" height="210" role="img" aria-label="E-value by week. The same numbers are in the Weekly test table below."></svg>
+            : <p>No calendar week is complete yet. A week counts once at least four of its days are scored.</p>}
+          <p class="small">
+            {weeks.length} complete {weeks.length === 1 ? 'week' : 'weeks'}.{' '}
+            {!verified && 'No label yet does not mean that the two forecasts are equally good. The test needs many weeks.'}
+          </p>
+        </section>
+        <section>
+          <h3 id="r-coverage-title">Measurement points compared</h3>
+          <p class="small" id="r-coverage-text"></p>
+          <div class="bars" id="r-coverage"></div>
+        </section>
+        {locks && (
+          <section>
+            <h3>{locks.on_time} of {locks.on_time + locks.late + locks.missing} forecast days locked on time</h3>
+            <p class="small">One mark per issue day since {locks.first_issue_day}. Forecasts are locked before 14:00 UTC and timestamped by a third party. Days locked late or not at all are not scored and stay as gaps.</p>
+            <div class={`locks${locks.days.length > 60 ? ' dense' : ''}`} role="img" aria-label={`Locking record: ${locks.on_time} on time, ${locks.late} late, ${locks.missing} not locked`}>
+              {locks.days.map((d: any) => <i class={`lock-${slug(d.status)}${d.partial ? ' lock-partial' : ''}`} title={`${d.issue_date}: ${d.status}${d.partial ? ', partial' : ''}`}></i>)}
+            </div>
+            <p class="key small">
+              <span><i class="lock-on-time"></i>on time</span><span><i class="lock-late"></i>late</span>
+              <span><i class="lock-missing"></i>not locked</span><span><i class="lock-on-time lock-partial"></i>partial</span>
+            </p>
+            <p class="small"><a href="/data/#verify">Check a day yourself</a></p>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <div class="container tables">
+      <h2>Tables</h2>
+      <p class="small">The numbers behind the charts, for the selection above. The weekly test always covers the whole record.</p>
+      <div class="row">
+        <div class="seg" data-group="table" role="group" aria-label="Table">
+          <button type="button" data-v="scores">Scores</button>
+          <button type="button" data-v="daily">Daily</button>
+          <button type="button" data-v="weekly">Weekly test</button>
+          <button type="button" data-v="countries">Countries</button>
+        </div>
+        <button type="button" class="plain" id="r-csv">Download CSV</button>
+      </div>
+      <div class="table-scroll" role="region" aria-label="Results table" tabindex="0">
+        <table id="r-table">
+          <thead><tr>
+            <th scope="col">Pollutant</th><th scope="col" class="num">For (UTC)</th><th scope="col" class="num">Hours ahead</th><th scope="col" class="num">Days</th>
+            <th scope="col" class="num">RMSE CAMS-MOS</th><th scope="col" class="num">RMSE {contender}</th><th scope="col" class="num">Gain %</th>
+          </tr></thead>
+          <tbody>
+            {POLLUTANTS.flatMap((p) => SLOTS.map((s) => [p, s, cells[`${p}_${s}`]] as any)).filter(([, , c]: any) => c?.days_scored).map(([p, s, c]: any) => (
+              <tr>
+                <td>{(POLLUTANT as any)[p]}</td><td class="num">{(SLOT as any)[s].time}:00</td><td class="num">{(SLOT as any)[s].hours}</td><td class="num">{c.days_scored}</td>
+                <td class="num">{num(c.rmse_benchmark, 2)}</td><td class="num">{num(c.rmse_contender, 2)}</td><td class="num">{num(gain(c))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small" id="r-table-note"></p>
+      <p class="small">
+        RMSE and MAE in µg/m³, means of daily values. Each day compares the forecasts on the same
+        stations, and a day counts only with at least 30 of them. Definitions are on the
+        {' '}<a href="/methods/#scores">Methods page</a>. Target days {board.first_target_date} to {board.last_target_date}.
+        Updated {board.generated_utc.replace('T', ' ').replace('Z', ' UTC')}.
+      </p>
+    </div>
+    <script type="application/json" id="r-data" set:html={json}></script>
+  </div>
+)}
+
+<script>
+  import '../scripts/results.js';
+</script>
+
+<style is:global>
+  .results { --pr: #2a78d6; --cm: #d9602b; --navy: #16324f; --soft: #f3f6f9; --line: #d9e0e7; }
+  .results p { margin: 0; }
+  .results .small { color: var(--color-text-muted); font-size: 0.91rem; }
+  .results h2 { font-size: 1.3rem; margin: 0; }
+  .results h3 { font-size: 1.12rem; margin: 0; }
+  .results svg { display: block; width: 100%; overflow: visible; }
+  .results svg text { font: 13px var(--font-sans); fill: var(--color-text-muted); }
+  .results svg .strong { fill: var(--color-text); font-weight: 600; }
+  .results button, .results input { font: inherit; color: inherit; }
+  .results button { cursor: pointer; }
+
+  .results .hero { background: var(--navy); color: #fff; padding: 34px 0; }
+  .results .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 48px; align-items: end; }
+  .results .hero h1 { margin: 0; font-size: clamp(1.7rem, 3.6vw, 2.6rem); line-height: 1.12; max-width: 26ch; text-wrap: balance; }
+  .results .hero p { color: #dbe6f0; }
+  .results .hero p + p { margin-top: 10px; }
+  .results .hero a { color: #fff; }
+
+  .results .seg { display: inline-flex; max-width: 100%; overflow-x: auto; background: #e6ecf1; border-radius: 9px; padding: 3px; }
+  .results .seg button { flex: none; border: 0; background: none; border-radius: 7px; min-height: 38px; padding: 0 12px; font-size: 0.94rem; white-space: nowrap; }
+  .results .seg button[aria-pressed='true'] { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(16, 32, 47, 0.2); }
+  .results .seg button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .results .plain { border: 1px solid var(--line); background: #fff; border-radius: 9px; min-height: 44px; padding: 0 14px; }
+  .results .controls { display: flex; flex-wrap: wrap; gap: 12px 22px; padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+  .results .controls > div { min-width: 0; max-width: 100%; }
+  .results .lbl { display: block; font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 4px; }
+  .results .dates { display: flex; gap: 6px; align-items: center; }
+  .results .dates input { height: 44px; width: 150px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 0 8px; background: #fff; font-size: 16px; }
+  .results .more { display: none; }
+
+  .results .row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 8px; }
+  .results .row.foot { align-items: center; margin: 8px 0 0; }
+  .results .row.foot p { max-width: 85ch; flex: 1 1 300px; }
+  .results .main-chart { padding: 20px 0 24px; }
+  .results .figure { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .results .figure strong { font-size: 2.7rem; line-height: 1; letter-spacing: -0.02em; font-weight: 600; }
+  .results .figure span { max-width: 46ch; }
+  .results .key { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .results .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .results .k-contender { background: var(--pr); }
+  .results .k-benchmark { background: var(--cm); }
+  .results .plot { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .results .tip { position: absolute; top: 8px; z-index: 3; max-width: 240px; pointer-events: none; background: var(--color-text); color: #fff; border-radius: 8px; padding: 8px 11px; font-size: 0.88rem; line-height: 1.4; white-space: pre-line; }
+
+  .results .panels { background: var(--soft); padding: 32px 0; }
+  .results .panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 56px; }
+  .results .panel-grid h3 + p { margin: 4px 0 14px; }
+  .results .panel-grid .key, .results .panel-grid svg + p, .results .panel-grid .key + p { margin-top: 10px; }
+  .results .heat { display: grid; grid-template-columns: 58px repeat(4, minmax(0, 1fr)); gap: 3px; align-items: center; font-size: 0.88rem; }
+  .results .heat span { text-align: center; color: var(--color-text-muted); line-height: 1.25; }
+  .results .heat .pair { grid-column: span 2; }
+  .results .heat .name { text-align: left; color: var(--color-text); font-weight: 600; }
+  .results .heat button { border: 0; border-radius: 6px; min-height: 46px; padding: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .results .heat button.off { opacity: 0.35; }
+  .results .bars { display: grid; grid-template-columns: 104px minmax(0, 1fr) 48px; gap: 5px 10px; align-items: center; font-size: 0.91rem; }
+  .results .bars i { height: 14px; border-radius: 0 4px 4px 0; background: #6d8296; }
+  .results .bars i.rest { background: #b9c6d1; }
+  .results .bars b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+  .results .locks { display: flex; flex-wrap: wrap; gap: 3px; }
+  .results .locks i { width: 16px; height: 26px; border-radius: 3px; }
+  .results .locks.dense i { width: 8px; height: 18px; }
+  .results .lock-on-time { background-color: var(--color-verified); }
+  .results .lock-late { background-color: var(--color-pending); }
+  .results .lock-missing, .results .lock-not-locked { background-color: #b4bdc6; }
+  .results .lock-partial { background-image: linear-gradient(to top, #e0a92e 50%, transparent 50%); }
+
+  .results .tables { padding-top: 32px; padding-bottom: 40px; }
+  .results .tables .row { margin: 12px 0; }
+  .results .tables .table-scroll { max-height: 760px; overflow: auto; margin-bottom: 12px; }
+  .results .tables th { position: sticky; top: 0; }
+  .results .tables th, .results .tables td { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+  .results .tables .num { font-family: inherit; }
+  .results .tables th.num { font-size: 0.85rem; }
+
+  @media (max-width: 800px) {
+    .results .hero { padding: 26px 0; }
+    .results .hero-grid, .results .panel-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    html.js .results .more { display: block; width: 100%; margin-top: 14px; font-weight: 600; }
+    html.js .results .controls:not(.open) > div:nth-child(n + 2) { display: none; }
+  }
+</style>

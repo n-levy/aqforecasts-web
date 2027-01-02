@@ -1,8 +1,16 @@
+/* Self-hosted (OFL, public/fonts/Figtree-LICENSE.txt): the site loads nothing from third parties. */
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
 :root {
-  --color-bg: #fafaf7;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-border: #e6e5df;
-  --color-border-strong: #cfcec7;
+  --color-border: #d9e0e7;
+  --color-border-strong: #b9c4ce;
   --color-text: #0e1116;
   --color-text-muted: #4a5462;
   --color-text-subtle: #6b7280;
@@ -12,10 +20,10 @@
   --color-pending: #7a5600;
   --color-warning: #b23a2f;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Monaco, Menlo, Consolas, "Courier New", monospace;
 
-  --content-max: 1080px;
+  --content-max: 1200px;
   --content-narrow: 720px;
 
   --radius-sm: 4px;
@@ -83,6 +91,7 @@ ul, ol { margin: 0 0 var(--space-3); padding-left: var(--space-4); }
 li { margin-bottom: var(--space-2); }
 
 code {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.92em;
   background: rgba(31, 58, 107, 0.06);
@@ -93,7 +102,7 @@ code {
 pre {
   font-family: var(--font-mono);
   font-size: 0.9rem;
-  background: #f2f1eb;
+  background: #f3f6f9;
   padding: var(--space-3);
   border-radius: var(--radius-md);
   overflow-x: auto;
@@ -204,7 +213,7 @@ hr {
 }
 
 .button-secondary:hover {
-  background: #f2f1eb;
+  background: #f3f6f9;
   color: var(--color-text);
 }
 
@@ -223,7 +232,7 @@ th, td {
 
 th {
   font-weight: 600;
-  background: #f2f1eb;
+  background: #f3f6f9;
   border-bottom: 1px solid var(--color-border-strong);
   font-size: 0.85rem;
   letter-spacing: 0.02em;
@@ -399,7 +408,7 @@ footer.site-footer .footer-inner {
 figure.chart-placeholder {
   margin: 0;
   padding: var(--space-5);
-  background: #f2f1eb;
+  background: #f3f6f9;
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
   text-align: center;
@@ -501,4 +510,9 @@ tbody th {
   font-size: inherit;
   letter-spacing: 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 720px) {
+  nav.site-nav { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+  nav.site-nav a { flex: none; }
 }

@@ -25,9 +25,10 @@ Static output goes to `dist/`.
 
 ## Project layout
 
-- `src/pages/` — one file per URL: home, leaderboard, protocol, evidence, data, participate, about.
+- `src/pages/` — one file per URL: home (the results), leaderboard (the same results at their earlier address), protocol, evidence, data, participate, about.
 - `src/layouts/BaseLayout.astro` — shared HTML shell (head, header, footer).
-- `src/components/` — header, footer, status band, the contender's paper card and the correction note.
+- `src/components/` — results, header, footer, status band, the contender's paper card and the correction note.
+- `src/scripts/results.js`, `src/lib/board.js` — charts, tables and the headline rule of the results.
 - `src/data/site.ts` — site-wide facts and switches (contender, record start, preprint and deposit status).
 - `src/styles/global.css` — design tokens and typography.
 - `public/` — static assets served as-is (favicon, robots.txt).

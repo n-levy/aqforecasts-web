@@ -1,24 +1,14 @@
 ---
+// The results, at the address used before they moved to the home page (Jan 2027).
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LiveBoard from '../../components/LiveBoard.astro';
+import Results from '../../components/Results.astro';
 import { site } from '../../data/site';
 ---
-<BaseLayout title="Leaderboard | European Air Quality Forecasts">
-  <section class="section">
-    <div class="container stack-4">
-      <p class="eyebrow">Leaderboard</p>
-      <h1>Results</h1>
-      <p class="hero-sub">
-        This page shows the prospective record. Retrospective evidence for the contender is on the{' '}
-        <a href="/evidence/">Evidence page</a>.
-      </p>
-    </div>
-  </section>
-
-  <section class="section-tight">
-    <div class="container stack-4">
-      <h2 id="prospective">Prospective evaluation</h2>
-      <LiveBoard>
+<BaseLayout title="Results | European Air Quality Forecasts" canonicalPath="/">
+  <Results>
+    <section class="section" id="prospective">
+      <div class="container stack-4">
+        <h1>Results</h1>
         <div class="notice stack-3">
           <p><strong>No results yet.</strong></p>
           <p>
@@ -41,8 +31,7 @@ import { site } from '../../data/site';
           It will also let you choose a period and see the scores for it. The live test, its
           interval and any result label are computed week by week from the start of the record.
         </p>
-      </LiveBoard>
-    </div>
-  </section>
-
+      </div>
+    </section>
+  </Results>
 </BaseLayout>
